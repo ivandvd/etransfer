@@ -4,7 +4,7 @@ import { href } from '../routes'
 import { useRun } from '../engine/useRun'
 import { HeroFilm } from '../figure/HeroFilm'
 import { GlassPair } from '../figure/GlassRing'
-import { GlassBloom } from '../three/GlassBloom'
+import { GlassFlower } from '../flower/GlassFlower'
 import { IsoPlatform } from '../three/IsoPlatform'
 import { Arrow, Chevron, CtaSection, FeaturesSection, LinkPill, LivePanel, Pill, Strip, TabIcon, proofActions, proofActive } from '../ui'
 
@@ -21,7 +21,7 @@ export function Home({ c }: { c: Copy }) {
             <LinkPill link={h.hero.cta} lang={lang} arrow />
           </div>
           <div className="hero-art">
-            <GlassBloom />
+            <GlassFlower />
           </div>
         </div>
       </section>

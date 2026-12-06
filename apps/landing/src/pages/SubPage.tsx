@@ -3,11 +3,11 @@ import type { SubPageKey } from '../routes'
 import { useRun } from '../engine/useRun'
 import { HeroFilm } from '../figure/HeroFilm'
 import { GlassPair } from '../figure/GlassRing'
-import { GlassBloom } from '../three/GlassBloom'
+import { GlassFlower } from '../flower/GlassFlower'
 import { CtaSection, FaqSection, FeaturesSection, LinkPill, LivePanel, StandardsSection, WhoTableSection } from '../ui'
 
 function Art({ kind }: { kind: HeroArt }) {
-  if (kind === 'bloom') return <GlassBloom />
+  if (kind === 'bloom') return <GlassFlower />
   if (kind === 'film')
     return (
       <div className="art-film" aria-hidden="true">

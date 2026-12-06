@@ -558,9 +558,11 @@
 
 @layer components {
   /* ---------- 3D opening object ---------- */
-  .bloom3d { width: 600px; max-width: 100%; aspect-ratio: 1 / 1; opacity: 0; transition: opacity 0.9s var(--ease-out); }
-  .bloom3d.is-ready { opacity: 1; }
-  .bloom3d canvas { display: block; width: 100% !important; height: 100% !important; }
+  /* the glass flower: the canvas is larger than its box so the lenses can swing past the edge */
+  .flower { position: relative; width: 100%; max-width: 649px; aspect-ratio: 1 / 1; opacity: 0; transition: opacity 0.6s ease; }
+  .flower.is-ready { opacity: 1; }
+  .flower-canvas { position: absolute; inset: -19%; width: 138%; height: 138%; display: block; }
+  .hero .flower { top: 40px; }
 
   /* ---------- isometric platform diagram ---------- */
   .iso { position: relative; width: 100%; max-width: 680px; aspect-ratio: 1 / 1; opacity: 0; transition: opacity 0.9s var(--ease-out); }
@@ -671,7 +673,11 @@
     .platform-grid { grid-template-columns: 1fr 1fr; }
   }
   @media (max-width: 960px) {
-    .bloom3d { width: 86vw; max-width: 420px; }
+    .platform-grid { grid-template-columns: 1fr; gap: 40px; }
+    .platform-diagram { grid-column: auto; }
+    .flower { max-width: 420px; }
+    .hero .flower { top: 0; }
+    .hero-art { margin-bottom: 12px; }
     .iso { max-width: 100%; }
     .iso-label { max-width: 120px; font-size: 12px; }
     .iso-label span { font-size: 11px; }
