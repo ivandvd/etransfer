@@ -1,0 +1,560 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import type { Copy, Faq, Feature, FeatureIcon, Mark as MarkKind, PageLink, ProofKey, StandardsList, WhoTable } from './copy'
+import { href, type PageKey } from './routes'
+import type { Lang } from './i18n'
+import type { RunApi } from './engine/useRun'
+import { INSTANCES, NODE_COUNT, REPLICAS } from './engine/study'
+import { Figure } from './figure/Figure'
+
+/* ---------- behaviour ---------- */
+
+/** Elements with .reveal rise in once when they enter the viewport. */
+export function useReveal() {
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>('.reveal'))
+    if (!els.length) return
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.setAttribute('data-in', '')
+            io.unobserve(e.target)
+          }
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+    )
+    els.forEach((el) => io.observe(el))
+    return () => io.disconnect()
+  }, [])
+}
+
+/* ---------- glyphs ---------- */
+
+export function Mark() {
+  return (
+    <svg className="mark" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="2" y="2" width="9" height="9" rx="1.5" fill="currentColor" />
+      <rect x="13" y="2" width="9" height="9" rx="1.5" fill="currentColor" />
+      <rect x="2" y="13" width="9" height="9" rx="1.5" fill="currentColor" />
+      <rect x="13.75" y="13.75" width="7.5" height="7.5" rx="1.2" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  )
+}
+
+export function Arrow() {
+  return (
+    <svg className="arrow" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M2 8h11M8.5 3.5 13 8l-4.5 4.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+export function Chevron() {
+  return (
+    <svg className="chevron" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+const glyphCommon = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.4, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const }
+
+export function FeatureGlyph({ kind }: { kind: FeatureIcon }) {
+  switch (kind) {
+    case 'lock':
+      return (
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="9" y="17" width="22" height="17" rx="2" {...glyphCommon} />
+          <path d="M14 17v-5a6 6 0 0 1 12 0v5M20 24v4" {...glyphCommon} />
+        </svg>
+      )
+    case 'nodes':
+      return (
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="6" y="6" width="10" height="10" rx="1.5" {...glyphCommon} />
+          <rect x="24" y="6" width="10" height="10" rx="1.5" {...glyphCommon} />
+          <rect x="6" y="24" width="10" height="10" rx="1.5" {...glyphCommon} />
+          <rect x="24" y="24" width="10" height="10" rx="1.5" {...glyphCommon} />
+          <path d="M16 11h8M11 16v8M29 16v8M16 29h8" {...glyphCommon} />
+        </svg>
+      )
+    case 'key':
+      return (
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="14" cy="20" r="7" {...glyphCommon} />
+          <path d="M21 20h13M30 20v5M34 20v4" {...glyphCommon} />
+        </svg>
+      )
+    default:
+      return (
+        <svg viewBox="0 0 40 40" aria-hidden="true">
+          <rect x="7" y="8" width="26" height="24" rx="2" {...glyphCommon} />
+          <path d="M12 15h16M12 20h16M12 25h10" {...glyphCommon} />
+        </svg>
+      )
+  }
+}
+
+export function TabIcon({ k }: { k: number }) {
+  switch (k) {
+    case 0:
+      return (
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M4 24V8l10-4 10 4v16M11 24v-6h6v6M14 11v6M11 14h6" {...glyphCommon} />
+        </svg>
+      )
+    case 1:
+      return (
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M8 4v8a6 6 0 0 0 12 0V4M14 18v3a4 4 0 0 0 8 0v-3" {...glyphCommon} />
+          <circle cx="22" cy="15" r="2.2" {...glyphCommon} />
+        </svg>
+      )
+    case 2:
+      return (
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <circle cx="14" cy="9" r="4.5" {...glyphCommon} />
+          <path d="M5 25c1-5 4.5-8 9-8s8 3 9 8" {...glyphCommon} />
+        </svg>
+      )
+    case 3:
+      return (
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <path d="M3 24h22M5 11h18M14 3l10 6H4l10-6ZM7 11v10M12 11v10M16 11v10M21 11v10" {...glyphCommon} />
+        </svg>
+      )
+    default:
+      return (
+        <svg viewBox="0 0 28 28" aria-hidden="true">
+          <circle cx="6" cy="14" r="3" {...glyphCommon} />
+          <circle cx="22" cy="6" r="3" {...glyphCommon} />
+          <circle cx="22" cy="22" r="3" {...glyphCommon} />
+          <path d="m8.6 12.6 10.8-5.2M8.6 15.4l10.8 5.2" {...glyphCommon} />
+        </svg>
+      )
+  }
+}
+
+export function MarkIcon({ m, label }: { m: MarkKind; label?: string }) {
+  const title = label ? <title>{label}</title> : null
+  const a11y = { role: label ? 'img' : undefined, 'aria-hidden': label ? undefined : true }
+  if (m === 'yes')
+    return (
+      <svg className="mark" viewBox="0 0 12 12" {...a11y}>
+        {title}
+        <circle cx="6" cy="6" r="5.5" fill="currentColor" />
+      </svg>
+    )
+  if (m === 'partial')
+    return (
+      <svg className="mark" viewBox="0 0 12 12" {...a11y}>
+        {title}
+        <circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" />
+        <path d="M6 1a5 5 0 0 1 0 10z" fill="currentColor" />
+      </svg>
+    )
+  return (
+    <svg className="mark" viewBox="0 0 12 12" {...a11y}>
+      {title}
+      <circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" />
+    </svg>
+  )
+}
+
+/* ---------- controls ---------- */
+
+export type PillVariant = 'dark' | 'light' | 'outline' | 'outline-dark'
+
+/** The pill button: the label rolls up on hover, as on the reference. */
+export function Pill({ href: to, label, variant = 'dark', arrow = false }: { href: string; label: string; variant?: PillVariant; arrow?: boolean }) {
+  return (
+    <a className={`pill pill-${variant}`} href={to}>
+      <span className="roll">
+        <span className="roll-a">{label}</span>
+        <span className="roll-b" aria-hidden="true">
+          {label}
+        </span>
+      </span>
+      {arrow ? <Arrow /> : null}
+    </a>
+  )
+}
+
+export function LinkPill({ link, lang, variant, arrow }: { link: PageLink; lang: Lang; variant?: PillVariant; arrow?: boolean }) {
+  return <Pill href={href(link, lang)} label={link.label} variant={variant} arrow={arrow} />
+}
+
+/* ---------- bars ---------- */
+
+const otherLang = (lang: Lang): Lang => (lang === 'pl' ? 'en' : 'pl')
+
+export function Utility({ c, page }: { c: Copy; page: PageKey }) {
+  const lang = c.lang
+  return (
+    <div className="utility">
+      <div className="wrap utility-row">
+        <a className="utility-pill" href={href(c.utility.discover, lang)}>
+          {c.utility.discover.label}
+          <Chevron />
+        </a>
+        <div className="utility-links">
+          <a href={href(c.utility.help, lang)}>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+              <path d="M6.2 6.3a1.9 1.9 0 1 1 2.7 1.7c-.6.3-.9.7-.9 1.3M8 11.4h.01" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+            </svg>
+            {c.utility.help.label}
+          </a>
+          <a href={href({ page }, otherLang(lang))} hrefLang={otherLang(lang)} title={c.utility.langTitle}>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+              <path d="M1.5 8h13M8 1.5c2.2 2 2.2 11 0 13M8 1.5c-2.2 2-2.2 11 0 13" fill="none" stroke="currentColor" strokeWidth="1.3" />
+            </svg>
+            {c.utility.langLabel}
+          </a>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function Header({ c, page }: { c: Copy; page: PageKey }) {
+  const lang = c.lang
+  const [dark, setDark] = useState(false)
+  const [open, setOpen] = useState(false)
+
+  // The bar turns black while a dark section passes beneath it.
+  useEffect(() => {
+    const darks = Array.from(document.querySelectorAll<HTMLElement>('[data-dark]'))
+    let raf = 0
+    const check = () => {
+      raf = 0
+      const y = 89
+      setDark(
+        darks.some((s) => {
+          const r = s.getBoundingClientRect()
+          return r.top <= y && r.bottom > y
+        }),
+      )
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(check)
+    }
+    check()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
+
+  return (
+    <header className={`header${dark ? ' is-dark' : ''}${open ? ' is-open' : ''}`}>
+      <div className="wrap header-row">
+        <a className="wordmark" href={href({ page: 'home' }, lang)} aria-label={c.brand.name}>
+          <Mark />
+          <span>{c.brand.wordmark}</span>
+        </a>
+        <nav className="nav" aria-label={c.nav.menu}>
+          {c.nav.items.map((it) => (
+            <a key={it.label} href={href(it, lang)} aria-current={it.page === page ? 'page' : undefined} onClick={() => setOpen(false)}>
+              {it.label}
+            </a>
+          ))}
+        </nav>
+        <div className="header-right">
+          <LinkPill link={c.nav.cta} lang={lang} variant={dark ? 'light' : 'dark'} />
+          <button
+            className="burger"
+            type="button"
+            aria-expanded={open}
+            aria-label={open ? c.nav.close : c.nav.menu}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+        </div>
+      </div>
+    </header>
+  )
+}
+
+export function Footer({ c, page }: { c: Copy; page: PageKey }) {
+  const lang = c.lang
+  return (
+    <footer className="footer" id="kontakt" data-dark="">
+      <div className="wrap">
+        <div className="footer-top">
+          <div>
+            <a className="wordmark wordmark-big" href={href({ page: 'home' }, lang)} aria-label={c.brand.name}>
+              <Mark />
+              <span>{c.brand.wordmark}</span>
+            </a>
+            <p className="footer-about">{c.footer.about}</p>
+          </div>
+          <div className="footer-contact">
+            <h3>{c.footer.contactTitle}</h3>
+            <p>{c.footer.contactText}</p>
+            <a className="footer-lang" href={href({ page }, otherLang(lang))} hrefLang={otherLang(lang)} title={c.utility.langTitle}>
+              {c.utility.langTitle}
+            </a>
+          </div>
+        </div>
+        <div className="footer-cols">
+          {c.footer.columns.map((col) => (
+            <div key={col.title} className="footer-col">
+              <h3>{col.title}</h3>
+              {col.links.map((l) => (
+                <a key={l.label} href={href(l, lang)}>
+                  {l.label}
+                </a>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="footer-bar">
+        <div className="wrap footer-bar-row">
+          <span>{c.footer.legal}</span>
+          <span>{c.footer.note}</span>
+        </div>
+      </div>
+    </footer>
+  )
+}
+
+/* ---------- sections shared by pages ---------- */
+
+export function Strip() {
+  return <div className="strip" aria-hidden="true" />
+}
+
+export function FeaturesSection({ id, title, lede, items }: { id?: string; title: string; lede: string; items: Feature[] }) {
+  return (
+    <section className="features" id={id}>
+      <div className="wrap">
+        <div className="features-head reveal">
+          <h2>{title}</h2>
+          <p>{lede}</p>
+        </div>
+        <div className="features-row reveal">
+          {items.map((f) => (
+            <div key={f.title} className="feature">
+              <FeatureGlyph kind={f.icon} />
+              <h3>{f.title}</h3>
+              <p>{f.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function WhoTableSection({ t }: { t: WhoTable }) {
+  return (
+    <section className="ptable" id="who">
+      <div className="wrap">
+        <h2 className="reveal">{t.title}</h2>
+        <p className="lede reveal">{t.lede}</p>
+        <table className="who reveal">
+          <thead>
+            <tr>
+              <th />
+              {t.columns.map((col, i) => (
+                <th key={col} scope="col">
+                  <span className="full">{col}</span>
+                  <span className="short" aria-hidden="true">
+                    {t.columnsShort[i]}
+                  </span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {t.rows.map((row) => (
+              <tr key={row.actor}>
+                <td className="actor">
+                  <b>{row.actor}</b>
+                  <span>{row.note}</span>
+                </td>
+                {row.marks.map((m, i) => (
+                  <td key={i}>
+                    <MarkIcon m={m} label={t.legend[m]} />
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="legend">
+          {(['yes', 'partial', 'no'] as MarkKind[]).map((m) => (
+            <span key={m}>
+              <MarkIcon m={m} />
+              {t.legend[m]}
+            </span>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function StandardsSection({ s }: { s: StandardsList }) {
+  return (
+    <section className="pstd" id="standards">
+      <div className="wrap">
+        <h2 className="reveal">{s.title}</h2>
+        <p className="lede reveal">{s.lede}</p>
+        <div className="std-groups reveal">
+          {s.groups.map((g) => (
+            <div key={g.heading} className="std">
+              <h3>{g.heading}</h3>
+              <dl>
+                {g.items.map((it) => (
+                  <div key={it.term} className="row">
+                    <dt>{it.term}</dt>
+                    <dd>{it.text}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function FaqSection({ title, items }: { title: string; items: Faq[] }) {
+  return (
+    <section className="faq" id="faq">
+      <div className="wrap">
+        <h2 className="reveal">{title}</h2>
+        <div className="faq-list reveal">
+          {items.map((it) => (
+            <details key={it.q}>
+              <summary>{it.q}</summary>
+              <p>{it.a}</p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function CtaSection({ title, lede, button, lang, art }: { title: string; lede: string; button: PageLink; lang: Lang; art: ReactNode }) {
+  return (
+    <section className="cta">
+      <div className="wrap cta-grid">
+        <div className="reveal">
+          <h2>{title}</h2>
+          <p>{lede}</p>
+          <LinkPill link={button} lang={lang} />
+        </div>
+        <div className="cta-art">{art}</div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------- the live mechanism and its controls ---------- */
+
+export interface Action {
+  label: string
+  fire: () => void
+  disabled?: boolean
+}
+
+/** What each proof does to the live diagram, from the current state. */
+export function proofActions(c: Copy, run: RunApi): Record<ProofKey, Action[]> {
+  const items = Object.fromEntries(c.proofItems.map((p) => [p.key, p.actions])) as Record<ProofKey, Record<string, string>>
+  const live = Array.from({ length: NODE_COUNT }, (_, n) => n).filter((n) => !run.dead.includes(n))
+  return {
+    node: run.dead.length
+      ? [
+          { label: items.node.repair, fire: run.repair, disabled: run.repaired && run.lastRepair !== null },
+          { label: items.node.restore, fire: run.restoreNodes },
+        ]
+      : [{ label: items.node.kill, fire: () => run.toggleNode(live[live.length - 1]) }],
+    byte: run.corrupt ? [{ label: items.byte.restore, fire: run.restoreByte }] : [{ label: items.byte.flip, fire: () => run.flipByte() }],
+    offline: [{ label: run.aOffline ? items.offline.on : items.offline.off, fire: run.toggleOffline }],
+    revoke: [{ label: run.revoked ? items.revoke.regrant : items.revoke.revoke, fire: run.toggleRevoke, disabled: !run.study }],
+  }
+}
+
+export function proofActive(run: RunApi, key: ProofKey): boolean {
+  return key === 'node' ? run.dead.length > 0 : key === 'byte' ? run.corrupt !== null : key === 'offline' ? run.aOffline : run.revoked
+}
+
+export function proofStatus(c: Copy, run: RunApi): { text: string; cls: string } {
+  const f = c.figure
+  const r = run.result
+  const opened = r?.ok === true
+  const rejected = r && r.ok ? r.rejected : r && r.ok === false && r.reason === 'missing' ? r.rejected : []
+  if (run.revoked) return { text: f.statusB.deniedRevoked, cls: 'bad' }
+  if (run.placement.missing.length)
+    return { text: `${f.copies(run.placement.liveCopies, INSTANCES * REPLICAS)} · ${f.statusB.deniedMissing(run.placement.missing.length)}`, cls: 'bad' }
+  if (run.corrupt && rejected[0]) return { text: `${f.statusB.rejectedCopy(rejected[0].blob, rejected[0].node)}${opened ? ` · ${f.statusB.open}` : ''}`, cls: 'bad' }
+  if (run.dead.length) {
+    let text = f.copies(run.placement.liveCopies, INSTANCES * REPLICAS)
+    if (run.lastRepair === 'blocked') text += ` · ${f.repairBlocked}`
+    else if (run.lastRepair === 'nothing') text += ` · ${f.nothingToRepair}`
+    if (opened) text += ` · ${f.statusB.open}`
+    return { text, cls: opened ? 'ok' : '' }
+  }
+  if (run.aOffline) return { text: opened ? f.statusB.openFromNodes : `${f.hospitalA} · ${f.statusA.offline}`, cls: opened ? 'ok' : '' }
+  if (opened) return { text: f.statusB.open, cls: 'ok' }
+  return { text: '', cls: '' }
+}
+
+export function Controls({ c, run }: { c: Copy; run: RunApi }) {
+  const actions = proofActions(c, run)
+  const status = proofStatus(c, run)
+  const order: ProofKey[] = ['node', 'byte', 'offline', 'revoke']
+  return (
+    <div className="controls">
+      <div className="controls-label">{c.live.label}</div>
+      <div className="controls-row">
+        {order.flatMap((k) =>
+          actions[k].map((a) => (
+            <button key={`${k}-${a.label}`} type="button" className="chip" onClick={a.fire} disabled={a.disabled}>
+              {a.label}
+            </button>
+          )),
+        )}
+      </div>
+      <div className={`controls-status ${status.cls}`}>{status.text}</div>
+    </div>
+  )
+}
+
+/** The mechanism, its controls and the four proofs, on a dark panel. */
+export function LivePanel({ c, run, title, note }: { c: Copy; run: RunApi; title: string; note: string }) {
+  return (
+    <div className="live reveal" id="live">
+      <div>
+        <Figure run={run} copy={c.figure} interactive />
+      </div>
+      <div>
+        <h3>{title}</h3>
+        <Controls c={c} run={run} />
+        <div className="live-items">
+          {c.proofItems.map((p) => (
+            <div key={p.key} className="live-item">
+              <b>{p.title}</b>
+              <p>{p.body}</p>
+            </div>
+          ))}
+        </div>
+        <p className="live-note">{note}</p>
+      </div>
+    </div>
+  )
+}

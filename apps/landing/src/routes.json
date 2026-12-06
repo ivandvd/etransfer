@@ -1,0 +1,10 @@
+{
+  "home": { "pl": "", "en": "" },
+  "platform": { "pl": "platforma", "en": "platform" },
+  "hospitals": { "pl": "szpitale", "en": "hospitals" },
+  "doctors": { "pl": "lekarze", "en": "doctors" },
+  "patients": { "pl": "pacjenci", "en": "patients" },
+  "institutions": { "pl": "instytucje", "en": "institutions" },
+  "roadmap": { "pl": "harmonogram", "en": "roadmap" },
+  "contact": { "pl": "kontakt", "en": "contact" }
+}

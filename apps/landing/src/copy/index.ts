@@ -4,4 +4,22 @@ import { pl } from './pl'
 import { en } from './en'
 
 export const COPY: Record<Lang, Copy> = { pl, en }
-export type { Copy, FigureCopy, ProofCopy, ProofKey, FeatureIcon, Link } from './types'
+export type {
+  Copy,
+  FigureCopy,
+  ProofCopy,
+  ProofKey,
+  FeatureIcon,
+  PageLink,
+  PageCopy,
+  HomeCopy,
+  Mark,
+  HeroArt,
+  IsoLabels,
+  Stat,
+  Card,
+  Feature,
+  Faq,
+  WhoTable,
+  StandardsList,
+} from './types'
