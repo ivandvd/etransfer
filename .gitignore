@@ -4,3 +4,4 @@ dist-ssr/
 *.log
 .DS_Store
 Thumbs.db
+apps/landing/public/concepts/

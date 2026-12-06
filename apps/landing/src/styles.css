@@ -408,3 +408,127 @@
     html { scroll-behavior: auto; }
   }
 }
+
+/* ---------- concepts under review, behind ?look= (the default look stays) ---------- */
+/* B - Puls: light, medical colour, a slow blended field behind the mechanism */
+:root[data-look="puls"] {
+  --color-paper: #f6fafb;
+  --color-ink: #0c1b2a;
+  --color-muted: #5b6f7f;
+  --color-line: rgb(12 27 42 / 0.14);
+  --color-accent: #0e9f8e;
+  --color-alarm: #d1242f;
+  --field-a: #19c0a8;
+  --field-b: #3b82f6;
+  --field-c: #8b5cf6;
+  --field-opacity: 0.2;
+  --btn-primary-text: #ffffff;
+}
+/* C - Noc and D - Film: the same colours on a deep ground */
+:root[data-look="noc"],
+:root[data-look="film"] {
+  --color-paper: #06101c;
+  --color-ink: #e8f0f4;
+  --color-muted: #8fa3b3;
+  --color-line: rgb(232 240 244 / 0.16);
+  --color-accent: #2dd4bf;
+  --color-alarm: #ff6b7a;
+  --field-a: #14b8a6;
+  --field-b: #2563eb;
+  --field-c: #7c3aed;
+  --field-opacity: 0.42;
+  --btn-primary-text: #06101c;
+  color-scheme: dark;
+}
+:root[data-look="puls"] h1, :root[data-look="noc"] h1, :root[data-look="film"] h1,
+:root[data-look="puls"] h2, :root[data-look="noc"] h2, :root[data-look="film"] h2,
+:root[data-look="puls"] h3, :root[data-look="noc"] h3, :root[data-look="film"] h3,
+:root[data-look="puls"] .outcome, :root[data-look="noc"] .outcome, :root[data-look="film"] .outcome {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: -0.022em;
+}
+:root[data-look="puls"] .hero h1, :root[data-look="noc"] .hero h1, :root[data-look="film"] .hero h1 {
+  font-size: clamp(38px, 4.1vw, 62px);
+  line-height: 1.02;
+}
+:root[data-look="puls"] .step h3, :root[data-look="noc"] .step h3, :root[data-look="film"] .step h3 { font-size: 27px; }
+:root[data-look="puls"] .btn, :root[data-look="noc"] .btn, :root[data-look="film"] .btn,
+:root[data-look="puls"] .lang, :root[data-look="noc"] .lang, :root[data-look="film"] .lang { border-radius: 8px; }
+:root[data-look="puls"] .node, :root[data-look="noc"] .node, :root[data-look="film"] .node,
+:root[data-look="puls"] .capsule, :root[data-look="noc"] .capsule, :root[data-look="film"] .capsule { border-radius: 4px; }
+:root[data-look="puls"] .tile, :root[data-look="noc"] .tile, :root[data-look="film"] .tile,
+:root[data-look="puls"] .slot, :root[data-look="noc"] .slot, :root[data-look="film"] .slot { border-radius: 3px; }
+:root[data-look="puls"] .btn-primary, :root[data-look="noc"] .btn-primary, :root[data-look="film"] .btn-primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--btn-primary-text);
+}
+:root[data-look="puls"] .btn-primary:hover, :root[data-look="noc"] .btn-primary:hover, :root[data-look="film"] .btn-primary:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-paper);
+}
+:root[data-look="noc"] .tile, :root[data-look="film"] .tile { background: #000; }
+:root[data-look="noc"] .node.is-click:hover, :root[data-look="film"] .node.is-click:hover { background: rgb(232 240 244 / 0.07); }
+
+/* the blended field: three soft discs of colour drifting behind the mechanism */
+.field {
+  display: none;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+.field i {
+  position: absolute;
+  width: 72%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: var(--field-opacity, 0.2);
+  will-change: transform;
+}
+.field i:nth-child(1) { left: -12%; top: -18%; background: radial-gradient(closest-side, var(--field-a), transparent 72%); animation: drift-a 38s ease-in-out infinite alternate; }
+.field i:nth-child(2) { right: -22%; top: 8%; background: radial-gradient(closest-side, var(--field-b), transparent 72%); animation: drift-b 46s ease-in-out infinite alternate; }
+.field i:nth-child(3) { left: 18%; bottom: -34%; background: radial-gradient(closest-side, var(--field-c), transparent 72%); animation: drift-c 52s ease-in-out infinite alternate; }
+@keyframes drift-a { to { transform: translate(14%, 10%); } }
+@keyframes drift-b { to { transform: translate(-12%, 14%); } }
+@keyframes drift-c { to { transform: translate(10%, -12%); } }
+:root[data-look="puls"] .field, :root[data-look="noc"] .field, :root[data-look="film"] .field { display: block; }
+.stage-inner { position: relative; z-index: 1; }
+
+/* D - Film: a full-width film opens the page, the mechanism follows at the first step */
+:root[data-look="film"] .journey { grid-template-rows: auto auto; }
+:root[data-look="film"] .hero {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  position: relative;
+  overflow: hidden;
+  min-height: calc(100vh - 71px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-right: 0;
+  border-bottom: 1px solid var(--color-line);
+}
+:root[data-look="film"] .hero > * { position: relative; z-index: 1; max-width: 44%; }
+:root[data-look="film"] .hero .hero-film { position: absolute; inset: 0; z-index: 0; max-width: none; }
+:root[data-look="film"] .hero-film video, :root[data-look="film"] .hero-film img, :root[data-look="film"] .hero-film canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+:root[data-look="film"] .hero-film::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--color-paper) 0%, rgb(6 16 28 / 0.9) 26%, rgb(6 16 28 / 0) 58%);
+}
+:root[data-look="film"] .steps { grid-row: 2; grid-column: 1; }
+:root[data-look="film"] .stage { grid-row: 2; grid-column: 2; }
+.hero-film { display: none; }
+:root[data-look="film"] .hero-film { display: block; }
+@media (max-width: 960px) {
+  :root[data-look="film"] .hero { grid-column: 1; min-height: 0; padding-top: 56vh; }
+  :root[data-look="film"] .hero > * { max-width: none; }
+  :root[data-look="film"] .hero-film::after { background: linear-gradient(180deg, rgb(6 16 28 / 0) 20%, rgb(6 16 28 / 0.85) 55%, var(--color-paper) 100%); }
+  :root[data-look="film"] .stage { grid-row: 2; grid-column: 1; }
+  :root[data-look="film"] .steps { grid-row: 3; }
+}

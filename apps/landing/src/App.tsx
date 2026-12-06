@@ -5,6 +5,7 @@ import { useRun, type RunApi } from './engine/useRun'
 import type { Phase } from './engine/phases'
 import { INSTANCES, NODE_COUNT, REPLICAS } from './engine/study'
 import { Figure } from './figure/Figure'
+import { HeroFilm } from './figure/HeroFilm'
 
 const STEP_PHASES: Phase[] = ['encrypt', 'digest', 'place', 'register', 'grant', 'open']
 
@@ -14,6 +15,7 @@ export function App({ lang }: { lang: Lang }) {
   const [active, setActive] = useState<string | null>(null)
   const everActive = useRef(false)
   const stepsRef = useRef<HTMLDivElement>(null)
+  const look = useLook()
 
   // The step (or proof) crossing the middle of the viewport drives the figure.
   useEffect(() => {
@@ -52,6 +54,11 @@ export function App({ lang }: { lang: Lang }) {
       <main>
         <section className="journey" id="how">
           <div className="hero">
+            {look === 'film' ? (
+              <div className="hero-film" aria-hidden="true">
+                <HeroFilm />
+              </div>
+            ) : null}
             <h1>{c.hero.title}</h1>
             <p className="lede">{c.hero.lede}</p>
             <div className="actions">
@@ -64,6 +71,11 @@ export function App({ lang }: { lang: Lang }) {
             </div>
           </div>
           <div className="stage">
+            <div className="field" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </div>
             <div className="stage-inner">
               <Figure run={run} copy={c.figure} interactive={active?.startsWith('p') ?? false} />
               <p className="fig-note">{c.hero.note}</p>
@@ -189,6 +201,15 @@ export function App({ lang }: { lang: Lang }) {
       <Footer c={c} lang={lang} />
     </div>
   )
+}
+
+/** The concept flag (?look=) set on <html> by main.tsx; read after mount so the prerendered page hydrates unchanged. */
+function useLook() {
+  const [look, setLook] = useState<string | null>(null)
+  useEffect(() => {
+    setLook(document.documentElement.dataset.look ?? null)
+  }, [])
+  return look
 }
 
 function BrandMark() {

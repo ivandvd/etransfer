@@ -57,44 +57,45 @@ export function mulberry32(seed: number) {
   }
 }
 
-/** A schematic axial slice: body, two lungs, heart in the middle slices, spine, ribs. */
-export function makeSlice(i: number, seed: number): Uint8Array {
-  const px = new Uint8Array(SIZE * SIZE)
+/** A schematic axial slice: body, two lungs, heart in the middle slices, spine, ribs. `size` scales the drawing. */
+export function makeSlice(i: number, seed: number, size = SIZE): Uint8Array {
+  const px = new Uint8Array(size * size)
   const rnd = mulberry32(seed + i * 7919)
   const t = i / (INSTANCES - 1)
-  const cx = SIZE / 2
-  const cy = SIZE / 2 + 2
+  const f = size / SIZE
+  const cx = size / 2
+  const cy = size / 2 + 2 * f
   const bulge = Math.sin(t * Math.PI)
-  const rx = 24 + 4 * bulge
-  const ry = 18 + 3 * bulge
+  const rx = (24 + 4 * bulge) * f
+  const ry = (18 + 3 * bulge) * f
   const lung = 0.35 + 0.65 * bulge
-  for (let y = 0; y < SIZE; y++) {
-    for (let x = 0; x < SIZE; x++) {
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
       const dx = (x - cx) / rx
       const dy = (y - cy) / ry
       const d = dx * dx + dy * dy
       let v = 4
       if (d <= 1) {
         v = d > 0.86 ? 96 : 122
-        const lx1 = (x - (cx - 11)) / (8.5 * lung)
-        const lx2 = (x - (cx + 11)) / (8.5 * lung)
-        const ly = (y - (cy - 1)) / (11 * lung)
+        const lx1 = (x - (cx - 11 * f)) / (8.5 * f * lung)
+        const lx2 = (x - (cx + 11 * f)) / (8.5 * f * lung)
+        const ly = (y - (cy - 1 * f)) / (11 * f * lung)
         if (lx1 * lx1 + ly * ly <= 1 || lx2 * lx2 + ly * ly <= 1) v = 34
-        const hx = (x - (cx - 2)) / 6
-        const hy = (y - (cy + 2)) / 5.5
+        const hx = (x - (cx - 2 * f)) / (6 * f)
+        const hy = (y - (cy + 2 * f)) / (5.5 * f)
         if (t > 0.3 && t < 0.78 && hx * hx + hy * hy <= 1) v = 142
         const sx = x - cx
-        const sy = y - (cy + ry - 6)
+        const sy = y - (cy + ry - 6 * f)
         const s = sx * sx + sy * sy
-        if (s <= 14) v = 236
-        else if (s <= 30) v = 176
+        if (s <= 14 * f * f) v = 236
+        else if (s <= 30 * f * f) v = 176
         if (d > 0.72 && d <= 0.86) {
           const ang = Math.atan2(y - cy, x - cx)
           if (Math.abs(Math.sin(ang * 4 + t * 3)) > 0.86) v = 214
         }
       }
       v += (rnd() - 0.5) * 16
-      px[y * SIZE + x] = Math.max(0, Math.min(255, Math.round(v)))
+      px[y * size + x] = Math.max(0, Math.min(255, Math.round(v)))
     }
   }
   return px
