@@ -1,0 +1,10 @@
+{
+  "name": "e-transfer",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev": "npm run dev -w apps/landing",
+    "build": "npm run build -w apps/landing",
+    "typecheck": "npm run typecheck -w apps/landing"
+  }
+}
