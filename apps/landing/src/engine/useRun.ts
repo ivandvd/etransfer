@@ -18,6 +18,8 @@ export interface RunApi {
   placement: Placement
   result: Retrieval | null
   lastRepair: RepairOutcome
+  /** true while a proof is switched on; the run then holds at "open" instead of replaying */
+  held: boolean
   goto: (p: Phase) => void
   toggleNode: (n: number) => void
   repair: () => void
@@ -28,15 +30,20 @@ export interface RunApi {
   toggleRevoke: () => void
 }
 
-/** The opening run: one phase after another, then it holds at "registered". */
-const INTRO: [Phase, number][] = [
-  ['source', 0],
-  ['key', 800],
-  ['encrypt', 1700],
-  ['digest', 2900],
-  ['place', 4100],
-  ['register', 6500],
+/** The run plays through once, holds on the open study, then plays again. */
+const LOOP: [Phase, number][] = [
+  ['blank', 0],
+  ['source', 500],
+  ['key', 1400],
+  ['encrypt', 2300],
+  ['digest', 3500],
+  ['place', 4700],
+  ['register', 7100],
+  ['grant', 8600],
+  ['retrieve', 10000],
+  ['open', 11200],
 ]
+const LOOP_LENGTH = 18500
 
 export function useRun(): RunApi {
   const [study, setStudy] = useState<Study | null>(null)
@@ -50,14 +57,8 @@ export function useRun(): RunApi {
   const [result, setResult] = useState<Retrieval | null>(null)
   const [lastRepair, setLastRepair] = useState<RepairOutcome>(null)
 
-  const driven = useRef(false)
-  const phaseRef = useRef<Phase>('blank')
-  const openTimer = useRef<number | null>(null)
   const chain = useRef<Promise<LedgerEntry[]>>(Promise.resolve([]))
-
-  useEffect(() => {
-    phaseRef.current = phase
-  }, [phase])
+  const held = dead.length > 0 || corrupt !== null || aOffline || revoked
 
   // Build the study once, then write the first two ledger entries.
   useEffect(() => {
@@ -74,16 +75,21 @@ export function useRun(): RunApi {
     }
   }, [])
 
-  // The opening run, unless the reader has already scrolled into the steps.
+  // The loop, unless a proof holds the run on the open study.
   useEffect(() => {
-    if (!study || driven.current) return
-    const ids = INTRO.map(([p, t]) =>
-      window.setTimeout(() => {
-        if (!driven.current) setPhase(p)
-      }, t),
-    )
+    if (!study) return
+    if (held) {
+      setPhase('open')
+      return
+    }
+    let ids: number[] = []
+    const play = () => {
+      ids = LOOP.map(([p, t]) => window.setTimeout(() => setPhase(p), t))
+      ids.push(window.setTimeout(play, LOOP_LENGTH))
+    }
+    play()
     return () => ids.forEach(clearTimeout)
-  }, [study])
+  }, [study, held])
 
   const placement = useMemo(() => computePlacement(new Set(dead), repaired), [dead, repaired])
 
@@ -107,23 +113,7 @@ export function useRun(): RunApi {
     chain.current.then(setLedger)
   }, [])
 
-  const goto = useCallback((p: Phase) => {
-    driven.current = true
-    if (openTimer.current !== null) {
-      clearTimeout(openTimer.current)
-      openTimer.current = null
-    }
-    if (p === 'open' && !atLeast(phaseRef.current, 'retrieve')) {
-      // fetch first, open a moment later, so the copies are seen travelling
-      setPhase('retrieve')
-      openTimer.current = window.setTimeout(() => {
-        openTimer.current = null
-        setPhase('open')
-      }, 1200)
-      return
-    }
-    setPhase(p)
-  }, [])
+  const goto = useCallback((p: Phase) => setPhase(p), [])
 
   const toggleNode = useCallback((n: number) => {
     setDead((d) => (d.includes(n) ? d.filter((x) => x !== n) : [...d, n]))
@@ -182,6 +172,7 @@ export function useRun(): RunApi {
     placement,
     result,
     lastRepair,
+    held,
     goto,
     toggleNode,
     repair,

@@ -1,7 +1,5 @@
 import type { Lang } from '../i18n'
 
-export type Mark = 'yes' | 'partial' | 'no'
-
 export interface FigureCopy {
   hospitalA: string
   hospitalB: string
@@ -44,41 +42,71 @@ export interface FigureCopy {
   nothingToRepair: string
 }
 
+export type ProofKey = 'node' | 'byte' | 'offline' | 'revoke'
+
 export interface ProofCopy {
-  key: 'node' | 'byte' | 'offline' | 'revoke'
+  key: ProofKey
   title: string
   body: string
   actions: Record<string, string>
 }
 
+export interface Link {
+  label: string
+  href: string
+}
+
+export type FeatureIcon = 'lock' | 'nodes' | 'key' | 'ledger'
+
 export interface Copy {
   lang: Lang
-  brand: { name: string; tagline: string }
-  nav: { how: string; why: string; who: string; standards: string; roadmap: string }
-  langSwitch: { label: string; href: string; title: string }
-  hero: { title: string; lede: string; primary: string; secondary: string; note: string }
+  brand: { name: string; wordmark: string }
+  utility: {
+    discover: string
+    discoverHref: string
+    help: string
+    helpHref: string
+    lang: string
+    langHref: string
+    langTitle: string
+  }
+  nav: { items: Link[]; cta: string; ctaHref: string; menu: string; close: string }
+  hero: { title: string; lede: string; cta: string; ctaHref: string }
+  intro: { title: string; stats: { value: string; label: string }[]; note: string }
+  platform: {
+    title: string
+    lede: string
+    items: { title: string; text: string }[]
+    note: string
+    controls: string
+  }
+  audiences: {
+    label: string
+    title: string
+    lede: string
+    body: string
+    tabs: { name: string; title: string; text: string; cta: string; href: string }[]
+  }
+  standards: { label: string; items: string[] }
+  features: { title: string; lede: string; items: { icon: FeatureIcon; title: string; text: string }[] }
+  products: { label: string; title: string; paragraphs: string[]; cta: string; cards: { title: string; text: string; href: string }[] }
+  proofs: {
+    title: string
+    tabs: Link[]
+    more: string
+    moreHref: string
+    cards: { key: ProofKey; title: string; text: string }[]
+    items: ProofCopy[]
+  }
+  roadmap: { label: string; title: string; phases: { name: string; duration: string; text: string }[]; outcome: string }
+  cta: { title: string; lede: string; button: string; href: string }
+  footer: {
+    about: string
+    contactTitle: string
+    contactText: string
+    columns: { title: string; links: Link[] }[]
+    legal: string
+    note: string
+  }
   figure: FigureCopy
-  journey: { title: string; steps: { title: string; body: string }[] }
-  proofs: { title: string; intro: string; items: ProofCopy[] }
-  why: { title: string; paragraphs: string[] }
-  who: {
-    title: string
-    lede: string
-    columns: string[]
-    columnsShort: string[]
-    rows: { actor: string; marks: Mark[]; note: string }[]
-    legend: Record<Mark, string>
-  }
-  standards: {
-    title: string
-    lede: string
-    groups: { heading: string; items: { term: string; text: string }[] }[]
-  }
-  roadmap: {
-    title: string
-    lede: string
-    phases: { name: string; duration: string; text: string }[]
-    outcome: string
-  }
-  footer: { status: string; note: string; made: string }
 }

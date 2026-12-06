@@ -2,23 +2,242 @@ import type { Copy } from './types'
 
 export const en: Copy = {
   lang: 'en',
-  brand: { name: 'E-Transfer', tagline: 'Medical data exchange' },
-  nav: {
-    how: 'How it works',
-    why: 'Why now',
-    who: 'Who sees what',
-    standards: 'Standards and law',
-    roadmap: 'Roadmap',
+  brand: { name: 'E-Transfer', wordmark: 'e-transfer' },
+  utility: {
+    discover: 'Discover E-Transfer',
+    discoverHref: '#platform',
+    help: 'How to join the pilot?',
+    helpHref: '#roadmap',
+    lang: 'PL',
+    langHref: '/',
+    langTitle: 'Wersja polska',
   },
-  langSwitch: { label: 'PL', href: '/', title: 'Wersja polska' },
+  nav: {
+    items: [
+      { label: 'Platform', href: '#platform' },
+      { label: 'Hospitals', href: '#audiences' },
+      { label: 'Doctors', href: '#audiences' },
+      { label: 'Patients', href: '#audiences' },
+      { label: 'Institutions', href: '#audiences' },
+      { label: 'Proofs', href: '#proofs' },
+      { label: 'Roadmap', href: '#roadmap' },
+    ],
+    cta: 'Contact',
+    ctaHref: '#kontakt',
+    menu: 'Menu',
+    close: 'Close',
+  },
   hero: {
-    title: 'Imaging that follows the patient.',
+    title: 'Secure exchange of medical data in Poland.',
     lede:
-      'E-Transfer is a planned layer for exchanging medical data between care providers. A study is encrypted at the source, split into fragments and spread across a network of nodes, while a private ledger confirms its integrity and every access grant. No node stores a whole study. No intermediary sees the image.',
-    primary: 'See how it works',
-    secondary: 'Who sees what',
-    note:
-      'This run happens in your browser: real AES-256-GCM encryption, SHA-256 digests and an RSA-OAEP capsule (WebCrypto) on a generated test study. The ledger is simulated as a hash chain.',
+      'E-Transfer is a planned exchange layer between care providers: a study is encrypted at the source, split into fragments and spread across a network of nodes, while a private ledger confirms its integrity and every access grant.',
+    cta: 'Learn more',
+    ctaHref: '#platform',
+  },
+  intro: {
+    title: 'One exchange layer for hospitals, doctors, patients and the institutions that oversee the system.',
+    stats: [
+      { value: '2', label: 'copies of every fragment, always on different nodes' },
+      { value: '4', label: 'independent ledger validators in the pilot' },
+      { value: '10 s', label: 'block time: a grant is visible in the ledger almost at once' },
+      { value: '0', label: 'transaction fees in the launch phase' },
+    ],
+    note: 'Design parameters from the product description and the implementation plan, not results of a running system.',
+  },
+  platform: {
+    title: 'The E-Transfer network: a gateway in every hospital, storage nodes and a private ledger.',
+    lede:
+      'The image in plaintext exists only inside the hospital. What travels is encrypted, digested and recorded in the ledger. No node stores a whole study.',
+    items: [
+      { title: 'Hospital gateway', text: 'Runs inside the provider, takes the study from the PACS over DICOMweb and encrypts every image with the study key.' },
+      { title: 'Storage nodes', text: 'Hold encrypted fragments in two copies and periodically prove that they still have them.' },
+      { title: 'Ledger', text: 'A private chain with independent validators: study roots, manifest digests, grants and their revocations.' },
+      { title: 'Capsules and grants', text: 'The study key sealed for a named recipient for a set time; the grant signed by the source hospital.' },
+    ],
+    note: 'The diagram runs for real: AES-256-GCM, SHA-256 and an RSA-OAEP capsule in your browser, on a generated test study. The ledger is simulated as a hash chain.',
+    controls: 'Try it live',
+  },
+  audiences: {
+    label: 'Who it is for',
+    title: 'One network for every participant in the health system.',
+    lede: 'Public and private hospitals, doctors, patients and oversight institutions, on equal terms.',
+    body:
+      'E-Transfer is meant to work as an integration layer above existing HIS and PACS systems and next to the national P1 platform, the Patient Internet Account (IKP) and the mObywatel app. A provider joins without replacing its software.',
+    tabs: [
+      {
+        name: 'Hospitals',
+        title: 'Hospitals and imaging centres',
+        text: 'A study is passed to another provider without a disc or a courier. The gateway runs next to the PACS and the received study lands in the recipient system over DICOMweb.',
+        cta: 'See the flow',
+        href: '#platform',
+      },
+      {
+        name: 'Doctors',
+        title: 'Doctors',
+        text: "Access to a patient's studies from other providers on the basis of a grant, with a history of every access. A remote consultation receives a key sealed for it alone.",
+        cta: 'See the mechanisms',
+        href: '#features',
+      },
+      {
+        name: 'Patients',
+        title: 'Patients',
+        text: 'A view of who looked at their studies, when and to what extent, and sharing with a chosen provider; through IKP and mObywatel in later stages.',
+        cta: 'See the proofs',
+        href: '#proofs',
+      },
+      {
+        name: 'Payer and oversight',
+        title: 'Payer and oversight',
+        text: 'The National Health Fund, the Ministry of Health and supervisory bodies: evidence of integrity and access without seeing the images; anonymised statistics in later stages.',
+        cta: 'See the roadmap',
+        href: '#roadmap',
+      },
+      {
+        name: 'Care programmes',
+        title: 'Coordinated care programmes',
+        text: 'The National Oncology Network and similar programmes: continuity of information between the levels of care.',
+        cta: 'See the products',
+        href: '#products',
+      },
+    ],
+  },
+  standards: {
+    label: 'Designed for the standards and the law',
+    items: ['DICOM', 'DICOMweb', 'HL7 FHIR', 'OpenID Connect', 'AES-256-GCM', 'SHA-256', 'Hyperledger Besu', 'QBFT', 'GDPR', 'EHDS', 'P1 platform', 'IKP', 'mObywatel', 'MDR'],
+  },
+  features: {
+    title: "From an encrypted study to a doctor's decision.",
+    lede: 'Four mechanisms that together make a study reach the place where the patient is treated, and nowhere else.',
+    items: [
+      { icon: 'lock', title: 'Encryption at the source', text: 'A separate key for every study, a separate nonce for every fragment. Plaintext never leaves the hospital.' },
+      { icon: 'nodes', title: 'Distribution and repair', text: 'Two copies on different nodes, proofs of storage and a repair job that will never assemble a whole study on one node.' },
+      { icon: 'key', title: 'Grants and capsules', text: 'The study key sealed for a named recipient, with an expiry. Revoking a grant is an entry in the ledger.' },
+      { icon: 'ledger', title: 'Ledger and audit', text: 'The study root, the manifest digest and signatures in a private ledger; a detailed log signed and anchored in the chain.' },
+    ],
+  },
+  products: {
+    label: 'Products and solutions',
+    title: 'Solutions built on one exchange layer for medical data.',
+    paragraphs: [
+      'E-Transfer products are meant to help providers pass studies on, share them with patients and account for access, without building a central copy of every image in the country.',
+      'Further modules, such as the mental-health record or anonymised analytics for the payer, are planned after the pilot.',
+    ],
+    cta: 'Read more',
+    cards: [
+      { title: 'Study transfer', text: 'An imaging study moves between hospitals as encrypted fragments and lands in the recipient PACS.', href: '#platform' },
+      { title: 'Sharing with the patient', text: 'The patient shares a study with a chosen provider or doctor and sees the history of access.', href: '#audiences' },
+      { title: 'Remote consultation', text: 'A key capsule for one named doctor, for the time of the consultation, revoked with one ledger entry.', href: '#features' },
+      { title: 'PACS and HIS integration', text: 'DICOMweb to fetch and deliver studies, HL7 FHIR for reports and documents in later stages.', href: '#standards' },
+      { title: 'Audit log', text: 'Who accessed what, when and to what extent: export for internal audits and investigations.', href: '#proofs' },
+      { title: 'Planned modules', text: 'The mental-health record, anonymous indicators for the payer and the ministry, exchange under EHDS.', href: '#roadmap' },
+    ],
+  },
+  proofs: {
+    title: 'Proofs you can check live.',
+    tabs: [
+      { label: 'Proofs', href: '#proofs' },
+      { label: 'Standards', href: '#standards' },
+      { label: 'Roadmap', href: '#roadmap' },
+    ],
+    more: 'See the diagram',
+    moreHref: '#platform',
+    cards: [
+      { key: 'node', title: 'Node failure', text: 'The study still assembles in full, and repair restores the missing copies.' },
+      { key: 'byte', title: 'One changed byte', text: 'The damaged copy is rejected before decryption; the study is assembled from the valid one.' },
+      { key: 'offline', title: 'Source hospital unavailable', text: 'The fragments sit on the nodes and the capsule with the recipient: the study can still be fetched.' },
+    ],
+    items: [
+      {
+        key: 'node',
+        title: 'Node failure',
+        body: 'Every fragment has two copies on different nodes. When one node fails, the study still assembles in full, and a repair job restores the missing copies. Repair will never assemble a whole study on one node.',
+        actions: { kill: 'Switch off a node', repair: 'Run repair', restore: 'Restore nodes' },
+      },
+      {
+        key: 'byte',
+        title: 'One changed byte',
+        body: 'A changed byte means a different digest. The recipient compares the digest of every fetched copy with the manifest before decrypting: the damaged copy is rejected and the study is assembled from the valid one.',
+        actions: { flip: 'Change one byte', restore: 'Restore the fragment' },
+      },
+      {
+        key: 'offline',
+        title: 'Source hospital unavailable',
+        body: 'The fragments sit on the nodes and the capsule sits with the recipient. When the hospital that made the study is unreachable, the study can still be fetched and verified.',
+        actions: { off: 'Switch off Hospital A', on: 'Switch on Hospital A' },
+      },
+      {
+        key: 'revoke',
+        title: 'Revoked grant',
+        body: 'Revoking a grant is an entry in the ledger. From that moment the nodes will not release fragments to that recipient, and the history of the grant and its revocation stays visible.',
+        actions: { revoke: 'Revoke the grant', regrant: 'Grant again' },
+      },
+    ],
+  },
+  roadmap: {
+    label: 'Roadmap',
+    title: 'From discovery to a controlled pilot in about 6 to 10 months.',
+    phases: [
+      { name: 'Discovery', duration: '3 to 4 weeks', text: 'Hospital requirements, architecture, data protection impact assessment, choice of pilot sites.' },
+      { name: 'Proof of concept', duration: '4 to 6 weeks', text: 'Two test hospitals, synthetic data, four nodes, four validators, the full flow from upload to verification.' },
+      { name: 'Minimum product', duration: '12 to 18 weeks', text: 'Hospital and doctor portals, an administrator dashboard, PACS integration over DICOMweb, audit log export.' },
+      { name: 'Controlled pilot', duration: '8 to 12 weeks', text: 'Real providers, real studies with consent, oversight, measured time and cost of a transfer.' },
+    ],
+    outcome:
+      'The first verifiable result: a study moves between two test hospitals, survives a node failure, and its integrity and access history can be verified.',
+  },
+  cta: {
+    title: 'Let studies reach the place where the patient is treated.',
+    lede: 'See how E-Transfer is meant to work in the hospital, for the doctor and for the patient, and what the road to the pilot looks like.',
+    button: 'See how it works',
+    href: '#platform',
+  },
+  footer: {
+    about:
+      'E-Transfer is a planned layer for exchanging medical data in Poland. A study is encrypted at the source, split into fragments and spread across a network of nodes, while a private ledger confirms integrity and every grant. The project is in preparation; a pilot with hospitals is planned after the proof of concept.',
+    contactTitle: 'Contact',
+    contactText: 'Contact details will be published with the pilot announcement.',
+    columns: [
+      {
+        title: 'Who it is for',
+        links: [
+          { label: 'Hospitals and imaging centres', href: '#audiences' },
+          { label: 'Doctors', href: '#audiences' },
+          { label: 'Patients', href: '#audiences' },
+          { label: 'Payer and oversight', href: '#audiences' },
+          { label: 'Care programmes', href: '#audiences' },
+        ],
+      },
+      {
+        title: 'Products',
+        links: [
+          { label: 'Study transfer', href: '#products' },
+          { label: 'Sharing with the patient', href: '#products' },
+          { label: 'Remote consultation', href: '#products' },
+          { label: 'PACS and HIS integration', href: '#products' },
+          { label: 'Audit log', href: '#products' },
+        ],
+      },
+      {
+        title: 'Resources',
+        links: [
+          { label: 'How it works', href: '#platform' },
+          { label: 'Mechanisms', href: '#features' },
+          { label: 'Live proofs', href: '#proofs' },
+          { label: 'Standards and law', href: '#standards' },
+          { label: 'Roadmap', href: '#roadmap' },
+        ],
+      },
+      {
+        title: 'Project',
+        links: [
+          { label: 'Design parameters', href: '#intro' },
+          { label: 'Who it is for', href: '#audiences' },
+          { label: 'Wersja polska', href: '/' },
+        ],
+      },
+    ],
+    legal: '© 2026 E-Transfer',
+    note: 'This page describes a planned system, not a service available today. All data in the diagram is generated; no patient data is processed.',
   },
   figure: {
     hospitalA: 'Hospital A',
@@ -66,150 +285,5 @@ export const en: Copy = {
     },
     repairBlocked: 'repair held · one node would have to store the whole study',
     nothingToRepair: 'every fragment has two copies',
-  },
-  journey: {
-    title: 'The journey of one study',
-    steps: [
-      {
-        title: 'Encryption at the source',
-        body:
-          'The E-Transfer gateway runs inside the hospital and takes the study from the PACS. Every image is encrypted separately with a key generated for this study alone, before anything leaves the building. Plaintext exists only here.',
-      },
-      {
-        title: 'Digests and the root',
-        body:
-          'A SHA-256 digest, the fingerprint of the data, is computed for every encrypted fragment. The digests build a Merkle tree crowned by a single value: the cryptographic root of the study. Changing one byte changes the root.',
-      },
-      {
-        title: 'Distribution',
-        body:
-          'The fragments go to storage nodes in two copies, each on a different node. No node holds a full copy of the study, and even a complete set of fragments without the key remains noise.',
-      },
-      {
-        title: 'Entry in the ledger',
-        body:
-          "Only the study root, the manifest digest and the source hospital's signature enter the private ledger. The ledger holds no images, no patient data and no keys. It is a notary, not an archive.",
-      },
-      {
-        title: 'Grant and capsule',
-        body:
-          "The source hospital grants access to a named provider for a set time. It seals the study key in a capsule that only the recipient's private key can open. The grant is signed and recorded in the ledger.",
-      },
-      {
-        title: 'Retrieval and verification',
-        body:
-          'The receiving hospital fetches the fragments from the nodes in parallel, checks every digest against the manifest and decrypts the study on its own premises. A copy whose digest disagrees with the record is rejected before decryption. The received study is delivered into the recipient PACS.',
-      },
-    ],
-  },
-  proofs: {
-    title: 'What can be checked',
-    intro:
-      'Four situations the system is meant to survive. Each one can be triggered here, on the running flow, and watched on the right.',
-    items: [
-      {
-        key: 'node',
-        title: 'Node failure',
-        body:
-          'Every fragment has two copies on different nodes. When one node fails, the study still assembles in full, and a repair job restores the missing copies on the remaining nodes. Repair has a limit, though: it will never assemble a whole study on one node.',
-        actions: { kill: 'Switch off a node', repair: 'Run repair', restore: 'Restore nodes' },
-      },
-      {
-        key: 'byte',
-        title: 'One changed byte',
-        body:
-          'A changed byte in any copy of a fragment means a different digest. The recipient compares the digest of every fetched copy with the manifest before decrypting: the damaged copy is rejected and marked for repair, and the study is assembled from the valid one. Without a valid copy the recipient sees no image at all.',
-        actions: { flip: 'Change one byte', restore: 'Restore the fragment' },
-      },
-      {
-        key: 'offline',
-        title: 'Source hospital unavailable',
-        body:
-          'The fragments sit on the nodes and the capsule sits with the recipient. When the hospital that made the study is unreachable, through an outage, at night or during server-room work, the study can still be fetched and verified.',
-        actions: { off: 'Switch off Hospital A', on: 'Switch on Hospital A' },
-      },
-      {
-        key: 'revoke',
-        title: 'Revoked grant',
-        body:
-          'Revoking a grant is an entry in the ledger. From that moment the nodes will not release fragments to that recipient, and the history of the grant and its revocation stays visible for good.',
-        actions: { revoke: 'Revoke the grant', regrant: 'Grant again' },
-      },
-    ],
-  },
-  why: {
-    title: 'Why now',
-    paragraphs: [
-      "An imaging study made in one hospital rarely reaches the next one in the form it was made. It travels with the patient on a disc, gets summarised in a report, or is simply repeated. Poland's P1 platform exchanges electronic medical documentation; the images themselves stay in the PACS archives of individual providers.",
-      'The European Health Data Space (EHDS) will cover medical imaging from 2031. Providers will need a way to pass studies between each other and share them with the patient without building one central copy of every image in the country.',
-      'E-Transfer does not replace P1, hospital archives or central repositories. It is a transfer layer. The study stays where it was made, and what travels is encrypted, digested and recorded in the ledger.',
-    ],
-  },
-  who: {
-    title: 'Who sees what',
-    lede:
-      'The rule is simple: the image in plaintext exists only in the hospital that made it and in the hospital that received a grant. Everyone else sees noise, digests or nothing.',
-    columns: ['Image', 'Encrypted fragments', 'Study key', 'Digests and grants'],
-    columnsShort: ['Image', 'Fragments', 'Key', 'Digests, grants'],
-    rows: [
-      { actor: 'Source hospital', marks: ['yes', 'yes', 'yes', 'yes'], note: 'makes the study, encrypts, issues grants' },
-      { actor: 'Storage nodes', marks: ['no', 'partial', 'no', 'no'], note: 'some fragments, never a whole study' },
-      { actor: 'Ledger validators', marks: ['no', 'no', 'no', 'yes'], note: 'digests, signatures and events only' },
-      { actor: 'Receiving hospital', marks: ['partial', 'yes', 'partial', 'yes'], note: 'after a grant, for as long as it is valid' },
-      { actor: 'Platform operator', marks: ['no', 'no', 'no', 'yes'], note: 'metadata and grants, no image and no key' },
-      { actor: 'Patient', marks: ['no', 'no', 'no', 'yes'], note: 'history of grants and access to their own studies' },
-    ],
-    legend: { yes: 'has access', partial: 'partly or for a time', no: 'never' },
-  },
-  standards: {
-    title: 'Standards and law',
-    lede:
-      'The system is designed for the requirements below. Conformance will be confirmed only by a data protection impact assessment and a pilot with hospitals.',
-    groups: [
-      {
-        heading: 'Exchange and imaging',
-        items: [
-          { term: 'DICOM, DICOMweb', text: 'the study is taken from the source PACS (WADO-RS) and delivered into the recipient PACS (STOW-RS)' },
-          { term: 'HL7 FHIR', text: 'reports and text documents in later stages' },
-          { term: 'OpenID Connect', text: 'staff sign in through the identity systems of their providers' },
-        ],
-      },
-      {
-        heading: 'Cryptography',
-        items: [
-          { term: 'AES-256-GCM', text: 'a separate key for every study, a separate nonce for every fragment' },
-          { term: 'SHA-256, Merkle tree', text: 'a digest for every fragment, one root for the study' },
-          { term: 'Key capsules', text: 'the study key sealed for a named recipient, with an expiry' },
-          { term: 'Hyperledger Besu, QBFT', text: 'a private ledger run by independent validators' },
-        ],
-      },
-      {
-        heading: 'Law',
-        items: [
-          { term: 'GDPR, Art. 9 and 35', text: 'health data as a special category; an impact assessment before the pilot' },
-          { term: 'Polish Patient Rights Act, Art. 29', text: 'records kept for 20 years; the hospital archive remains the record of authority' },
-          { term: 'EHDS, Regulation (EU) 2025/327', text: 'medical imaging in European exchange from 2031' },
-          { term: 'MDR, MDCG 2019-11', text: 'a diagnostic viewer is a medical device; E-Transfer delivers the study into the PACS and does not replace the viewer' },
-        ],
-      },
-    ],
-  },
-  roadmap: {
-    title: 'Roadmap',
-    lede: 'From discovery to a controlled pilot: about 6 to 10 months, in four stages.',
-    phases: [
-      { name: 'Discovery', duration: '3 to 4 weeks', text: 'Hospital requirements, architecture, data protection impact assessment, choice of pilot sites.' },
-      { name: 'Proof of concept', duration: '4 to 6 weeks', text: 'Two test hospitals, synthetic data, four nodes, four validators, the full flow from upload to verification.' },
-      { name: 'Minimum product', duration: '12 to 18 weeks', text: 'Hospital and doctor portals, an administrator dashboard, PACS integration over DICOMweb, audit log export.' },
-      { name: 'Controlled pilot', duration: '8 to 12 weeks', text: 'Real providers, real studies with consent, oversight, measured time and cost of a transfer.' },
-    ],
-    outcome:
-      'The first verifiable result: a study moves between two test hospitals, survives a node failure, and its integrity and access history can be verified.',
-  },
-  footer: {
-    status: 'Project in preparation',
-    note:
-      'This page describes a planned system, not a service available today. All data in the run is generated; no patient data is processed.',
-    made: 'E-Transfer · 2026',
   },
 }
