@@ -1,5 +1,5 @@
-import { useEffect, useState, type ReactNode } from 'react'
-import type { Copy, Faq, Feature, FeatureIcon, Mark as MarkKind, PageLink, ProofKey, StandardsList, WhoTable } from './copy'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import type { Copy, Faq, Feature, FeatureIcon, Mark as MarkKind, PageLink, ProofKey, StandardsList, Stat, WhoTable } from './copy'
 import { href, type PageKey } from './routes'
 import type { Lang } from './i18n'
 import type { RunApi } from './engine/useRun'
@@ -27,6 +27,135 @@ export function useReveal() {
     els.forEach((el) => io.observe(el))
     return () => io.disconnect()
   }, [])
+}
+
+/**
+ * Headings marked data-words="armed" are prerendered with their words hidden;
+ * once the page runs, the words come in one after another (see .word in the
+ * stylesheet). Reduced motion shows them at once.
+ */
+export function useWordReveal() {
+  useEffect(() => {
+    const roots = Array.from(document.querySelectorAll<HTMLElement>('[data-words="armed"]'))
+    if (!roots.length) return
+    const show = () => roots.forEach((r) => r.setAttribute('data-words', 'in'))
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      show()
+      return
+    }
+    let inner = 0
+    const outer = requestAnimationFrame(() => {
+      inner = requestAnimationFrame(show)
+    })
+    return () => {
+      cancelAnimationFrame(outer)
+      cancelAnimationFrame(inner)
+    }
+  }, [])
+}
+
+/** A heading's text as word spans, each with its index for the reveal delay. */
+export function Words({ text }: { text: string }) {
+  let k = 0
+  return (
+    <>
+      {text.split(/(\s+)/).map((part, i) => {
+        if (!part) return null
+        if (/^\s+$/.test(part)) return part
+        const style = { '--i': k++ } as CSSProperties
+        return (
+          <span key={i} className="word" style={style}>
+            {part}
+          </span>
+        )
+      })}
+    </>
+  )
+}
+
+const COUNT_DURATION = 1300
+const STAT_STAGGER = 150
+const NUMBER = /\d[\d,]*(?:\.\d+)?/g
+
+/** Counts every number in the element's text up from zero, keeping the rest of the text. */
+function countUp(el: HTMLElement) {
+  if (el.children.length) return
+  const original = el.textContent || ''
+  const parts: { start: number; text: string; value: number; decimals: number }[] = []
+  NUMBER.lastIndex = 0
+  let match: RegExpExecArray | null
+  while ((match = NUMBER.exec(original))) {
+    const text = match[0]
+    parts.push({ start: match.index, text, value: parseFloat(text.replace(/,/g, '')), decimals: text.includes('.') ? text.split('.')[1].length : 0 })
+  }
+  if (!parts.length) return
+  let start: number | null = null
+  const frame = (now: number) => {
+    if (start === null) start = now
+    const t = Math.min(1, (now - start) / COUNT_DURATION)
+    const eased = 1 - Math.pow(1 - t, 3)
+    let out = ''
+    let cursor = 0
+    for (const part of parts) {
+      out += original.slice(cursor, part.start) + (part.value * eased).toFixed(part.decimals)
+      cursor = part.start + part.text.length
+    }
+    el.textContent = out + original.slice(cursor)
+    if (t < 1) requestAnimationFrame(frame)
+    else el.textContent = original
+  }
+  requestAnimationFrame(frame)
+}
+
+/**
+ * A row of figures. Each one rises in and draws its rule as it scrolls into
+ * view, the ones arriving together staggered, and its number counts up from
+ * zero. Without JS or with reduced motion they simply show.
+ */
+export function Stats({ items }: { items: Stat[] }) {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const root = ref.current
+    if (!root) return
+    const stats = Array.from(root.querySelectorAll<HTMLElement>('.stat'))
+    if (!stats.length || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const timers: number[] = []
+    const io = new IntersectionObserver(
+      (entries) => {
+        let batch = 0
+        for (const e of entries) {
+          if (!e.isIntersecting) continue
+          const stat = e.target as HTMLElement
+          io.unobserve(stat)
+          timers.push(
+            window.setTimeout(() => {
+              stat.setAttribute('data-in', '')
+              const value = stat.querySelector<HTMLElement>('.stat-value')
+              if (value) countUp(value)
+            }, batch * STAT_STAGGER),
+          )
+          batch += 1
+        }
+      },
+      { threshold: 0.6 },
+    )
+    root.setAttribute('data-armed', '')
+    stats.forEach((s) => io.observe(s))
+    return () => {
+      io.disconnect()
+      timers.forEach((t) => window.clearTimeout(t))
+    }
+  }, [])
+  return (
+    <div ref={ref} className="stats">
+      {items.map((s) => (
+        <div key={s.label} className="stat">
+          <div className="stat-value">{s.value}</div>
+          <p>{s.label}</p>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 /* ---------- glyphs ---------- */

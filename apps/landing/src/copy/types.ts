@@ -62,12 +62,24 @@ export type FeatureIcon = 'lock' | 'nodes' | 'key' | 'ledger'
 export type Mark = 'yes' | 'partial' | 'no'
 export type HeroArt = 'bloom' | 'pair' | 'film'
 
-export interface IsoLabels {
-  gateway: [string, string]
-  rails: [string, string]
-  nodes: [string, string]
-  ledger: [string, string]
-  badge: string
+/** The short labels around the platform diagram. */
+export interface DiagramCallouts {
+  users: string
+  patients: string
+  his: string
+  institutions: string
+  portal: string
+  hashes: string
+  validators: string
+  pseudonym: string
+  rails: string
+}
+
+/** One plate of the platform diagram and its text box; key matches the diagram's layer groups. */
+export interface DiagramLayer {
+  key: 'l1' | 'l2' | 'l3' | 'l4' | 'base'
+  title: string
+  text: string
 }
 
 export interface Stat {
@@ -126,7 +138,7 @@ export interface HomeCopy {
   description: string
   hero: { title: string; lede: string; cta: PageLink }
   intro: { title: string; stats: Stat[]; note: string }
-  platform: { title: string; lede: string; items: Card[]; labels: IsoLabels; cta: PageLink }
+  platform: { title: string; lede: string; layers: DiagramLayer[]; callouts: DiagramCallouts; cta: PageLink }
   audiences: {
     label: string
     title: string

@@ -4,7 +4,7 @@ import { useRun } from '../engine/useRun'
 import { HeroFilm } from '../figure/HeroFilm'
 import { GlassPair } from '../figure/GlassRing'
 import { GlassFlower } from '../flower/GlassFlower'
-import { CtaSection, FaqSection, FeaturesSection, LinkPill, LivePanel, StandardsSection, WhoTableSection } from '../ui'
+import { CtaSection, FaqSection, FeaturesSection, LinkPill, LivePanel, StandardsSection, Stats, WhoTableSection, Words } from '../ui'
 
 function Art({ kind }: { kind: HeroArt }) {
   if (kind === 'bloom') return <GlassFlower />
@@ -43,7 +43,9 @@ export function SubPage({ c, page }: { c: Copy; page: SubPageKey }) {
         <div className="wrap phero-grid">
           <div className="reveal">
             <div className="eyebrow">{p.hero.eyebrow}</div>
-            <h1>{p.hero.title}</h1>
+            <h1 data-words="armed">
+              <Words text={p.hero.title} />
+            </h1>
             <p>{p.hero.lede}</p>
             <LinkPill link={p.hero.cta} lang={lang} arrow />
           </div>
@@ -57,16 +59,7 @@ export function SubPage({ c, page }: { c: Copy; page: SubPageKey }) {
         <div className="wrap">
           <h2 className="reveal">{p.statement.title}</h2>
           <p className="intro-text reveal">{p.statement.text}</p>
-          {p.statement.stats ? (
-            <div className="stats reveal">
-              {p.statement.stats.map((s) => (
-                <div key={s.label} className="stat">
-                  <div className="stat-value">{s.value}</div>
-                  <p>{s.label}</p>
-                </div>
-              ))}
-            </div>
-          ) : null}
+          {p.statement.stats ? <Stats items={p.statement.stats} /> : null}
           {p.statement.note ? <p className="intro-note">{p.statement.note}</p> : null}
         </div>
       </section>

@@ -1,22 +1,26 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { Copy } from '../copy'
 import { href } from '../routes'
 import { useRun } from '../engine/useRun'
 import { HeroFilm } from '../figure/HeroFilm'
 import { GlassPair } from '../figure/GlassRing'
 import { GlassFlower } from '../flower/GlassFlower'
-import { IsoPlatform } from '../three/IsoPlatform'
-import { Arrow, Chevron, CtaSection, FeaturesSection, LinkPill, LivePanel, Pill, Strip, TabIcon, proofActions, proofActive } from '../ui'
+import { PlatformDiagram, usePlatformSection } from '../diagram/PlatformDiagram'
+import { Arrow, Chevron, CtaSection, FeaturesSection, LinkPill, LivePanel, Pill, Stats, Strip, TabIcon, Words, proofActions, proofActive } from '../ui'
 
 export function Home({ c }: { c: Copy }) {
   const h = c.home
   const lang = c.lang
+  const platformRef = useRef<HTMLElement>(null)
+  usePlatformSection(platformRef)
   return (
     <>
       <section className="hero">
         <div className="wrap hero-grid">
           <div className="hero-copy reveal">
-            <h1>{h.hero.title}</h1>
+            <h1 data-words="armed">
+              <Words text={h.hero.title} />
+            </h1>
             <p>{h.hero.lede}</p>
             <LinkPill link={h.hero.cta} lang={lang} arrow />
           </div>
@@ -29,37 +33,32 @@ export function Home({ c }: { c: Copy }) {
       <section className="intro" id="intro">
         <div className="wrap">
           <h2 className="reveal">{h.intro.title}</h2>
-          <div className="stats reveal">
-            {h.intro.stats.map((s) => (
-              <div key={s.label} className="stat">
-                <div className="stat-value">{s.value}</div>
-                <p>{s.label}</p>
-              </div>
-            ))}
-          </div>
+          <Stats items={h.intro.stats} />
           <p className="intro-note">{h.intro.note}</p>
         </div>
       </section>
 
-      <section className="platform" id="platform" data-dark="">
+      <section className="platform" id="platform" data-dark="" ref={platformRef}>
         <div className="wrap platform-grid">
-          <div className="platform-copy reveal">
-            <h2>{h.platform.title}</h2>
-            <p>{h.platform.lede}</p>
-            <div className="platform-cta">
+          <div className="platform-copy">
+            <h2 data-words="wait">
+              <Words text={h.platform.title} />
+            </h2>
+            <p className="platform-intro">{h.platform.lede}</p>
+            <div className="platform-cta platform-intro">
               <LinkPill link={h.platform.cta} lang={lang} variant="light" arrow />
             </div>
           </div>
-          <div className="platform-list reveal">
-            {h.platform.items.map((it) => (
-              <div key={it.title} className="platform-item">
-                <h3>{it.title}</h3>
-                <p>{it.text}</p>
+          <div className="platform-layers">
+            {h.platform.layers.map((l) => (
+              <div key={l.key} className="platform-layer" data-layer={l.key}>
+                <h3>{l.title}</h3>
+                <p>{l.text}</p>
               </div>
             ))}
           </div>
-          <div className="platform-diagram reveal">
-            <IsoPlatform labels={h.platform.labels} />
+          <div className="platform-figure">
+            <PlatformDiagram callouts={h.platform.callouts} />
           </div>
         </div>
       </section>

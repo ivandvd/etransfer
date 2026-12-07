@@ -3,11 +3,12 @@ import type { Lang } from './i18n'
 import type { PageKey } from './routes'
 import { Home } from './pages/Home'
 import { SubPage } from './pages/SubPage'
-import { Footer, Header, Utility, useReveal } from './ui'
+import { Footer, Header, Utility, useReveal, useWordReveal } from './ui'
 
 export function App({ lang, page }: { lang: Lang; page: PageKey }) {
   const c = COPY[lang]
   useReveal()
+  useWordReveal()
   return (
     <div className="site" id="top">
       <Utility c={c} page={page} />
