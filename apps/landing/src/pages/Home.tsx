@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import type { Copy } from '../copy'
 import { href } from '../routes'
 import { useRun } from '../engine/useRun'
-import { HeroFilm } from '../figure/HeroFilm'
+import { BandFlow } from '../scene/BandFlow'
 import { GlassPair } from '../figure/GlassRing'
 import { GlassFlower } from '../flower/GlassFlower'
 import { PlatformDiagram, usePlatformSection } from '../diagram/PlatformDiagram'
@@ -87,7 +87,7 @@ export function Home({ c }: { c: Copy }) {
 
       <section className="band" aria-hidden="true">
         <div className="band-film">
-          <HeroFilm />
+          <BandFlow />
         </div>
         <div className="band-stripes" />
       </section>

@@ -4,7 +4,7 @@ import { href, type PageKey } from './routes'
 import type { Lang } from './i18n'
 import type { RunApi } from './engine/useRun'
 import { INSTANCES, NODE_COUNT, REPLICAS } from './engine/study'
-import { Figure } from './figure/Figure'
+import { LiveScene } from './scene/LiveScene'
 
 /* ---------- behaviour ---------- */
 
@@ -668,12 +668,15 @@ export function Controls({ c, run }: { c: Copy; run: RunApi }) {
 export function LivePanel({ c, run, title, note }: { c: Copy; run: RunApi; title: string; note: string }) {
   return (
     <div className="live reveal" id="live">
-      <div>
-        <Figure run={run} copy={c.figure} interactive />
+      <div className="live-scene">
+        <LiveScene run={run} copy={c.figure} interactive />
       </div>
-      <div>
-        <h3>{title}</h3>
-        <Controls c={c} run={run} />
+      <div className="live-row">
+        <div>
+          <h3>{title}</h3>
+          <Controls c={c} run={run} />
+          <p className="live-note">{note}</p>
+        </div>
         <div className="live-items">
           {c.proofItems.map((p) => (
             <div key={p.key} className="live-item">
@@ -682,7 +685,6 @@ export function LivePanel({ c, run, title, note }: { c: Copy; run: RunApi; title
             </div>
           ))}
         </div>
-        <p className="live-note">{note}</p>
       </div>
     </div>
   )

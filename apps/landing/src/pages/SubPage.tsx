@@ -1,7 +1,7 @@
 import type { Copy, HeroArt } from '../copy'
 import type { SubPageKey } from '../routes'
 import { useRun } from '../engine/useRun'
-import { HeroFilm } from '../figure/HeroFilm'
+import { BandFlow } from '../scene/BandFlow'
 import { GlassPair } from '../figure/GlassRing'
 import { GlassFlower } from '../flower/GlassFlower'
 import { CtaSection, FaqSection, FeaturesSection, LinkPill, LivePanel, StandardsSection, Stats, WhoTableSection, Words } from '../ui'
@@ -11,7 +11,7 @@ function Art({ kind }: { kind: HeroArt }) {
   if (kind === 'film')
     return (
       <div className="art-film" aria-hidden="true">
-        <HeroFilm />
+        <BandFlow fit="meet" />
       </div>
     )
   return (
