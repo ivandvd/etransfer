@@ -365,7 +365,13 @@ export function LiveScene({ run, copy, interactive }: Props) {
       </g>
       <text x={B.cx - B.w + 30} y={B.cy + 104} className={`ls-status${statusBClass ? ' is-' + statusBClass : ''}`}>{statusB}</text>
       {rejectedNote ? (
-        <text x={B.cx - B.w + 30} y={B.cy + 121} className="ls-sub is-bad">{rejectedNote}</text>
+        <text x={B.cx - B.w + 30} y={B.cy + 121} className="ls-sub is-bad">
+          {rejectedNote.split(' · ').map((line, i) => (
+            <tspan key={i} x={B.cx - B.w + 30} dy={i === 0 ? 0 : '1.25em'}>
+              {line}
+            </tspan>
+          ))}
+        </text>
       ) : null}
       {rejected.map((r) => {
         const s = nodeSlot(NODES[r.node], Math.max(0, placement.nodeBlobs[r.node].indexOf(r.blob)))
