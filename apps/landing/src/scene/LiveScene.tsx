@@ -2,38 +2,47 @@ import { useEffect, useState, type CSSProperties } from 'react'
 import type { FigureCopy } from '../copy/types'
 import type { RunApi } from '../engine/useRun'
 import { atLeast, type Phase } from '../engine/phases'
-import { INSTANCES, NODE_COUNT, REPLICAS } from '../engine/study'
+import { INSTANCES, REPLICAS } from '../engine/study'
 import { cubeFaces, diamond, poly, ring, sides, type Plate, type Pt } from '../diagram/geometry'
 
 /*
- * The live mechanism as one isometric scene, in the platform diagram's glass:
- * Hospital A on the left with its study of twelve images, four storage nodes
- * in the middle, the ledger as a chain of blocks below them, the capsule
- * between the nodes and Hospital B on the right. Everything is a function of
- * the run state, so the cubes travel between their places as the phases pass
- * and as the proofs are switched on. The cryptography behind it is real; the
- * scene only shows where each fragment is.
+ * The live mechanism as one scene that reads left to right: Hospital A and
+ * its study, the four storage nodes in a row on the network's spine, Hospital
+ * B at the end, the ledger under the spine and the capsule above it. One step
+ * is in focus at a time: the parts not involved dim. The cubes travel between
+ * their places as the phases pass and as the proofs are switched on. The
+ * cryptography behind it is real; the scene only shows where every fragment is.
  */
 
 export const SCENE_W = 1200
-export const SCENE_H = 560
+export const SCENE_H = 520
 
-const A: Plate = { cx: 176, cy: 292, w: 136, t: 11 }
-const B: Plate = { cx: 1030, cy: 292, w: 136, t: 11 }
-const NODES: Plate[] = [
-  { cx: 600, cy: 153, w: 68, t: 9 },
-  { cx: 740, cy: 223, w: 68, t: 9 },
-  { cx: 600, cy: 293, w: 68, t: 9 },
-  { cx: 460, cy: 223, w: 68, t: 9 },
-]
-const CUBE = 10.5
-const SLOT_STEP = 21
-const LEDGER_Y = 474
-const LEDGER_X0 = 430
+const A: Plate = { cx: 150, cy: 300, w: 120, t: 10 }
+const B: Plate = { cx: 1060, cy: 300, w: 120, t: 10 }
+const NODES: Plate[] = [420, 560, 700, 840].map((cx) => ({ cx, cy: 250, w: 52, t: 7 }))
+const CUBE = 9.5
+const SLOT_STEP = 19
+const LEDGER_Y = 452
+const LEDGER_X0 = 420
 const LEDGER_STEP = 110
-const CAPSULE: Pt = [866, 410]
-const KEY: Pt = [176, 150]
-const ROOT: Pt = [362, 156]
+const KEY: Pt = [62, 150]
+const ROOT: Pt = [276, 150]
+const CAPSULE: Pt = [905, 128]
+const SPINE = 'M270 300C330 300 350 250 380 250H880C910 250 930 300 940 300'
+
+type Part = 'a' | 'key' | 'root' | 'nodes' | 'ledger' | 'capsule' | 'b'
+const FOCUS: Record<Phase, Part[]> = {
+  blank: [],
+  source: ['a'],
+  key: ['a', 'key'],
+  encrypt: ['a', 'key'],
+  digest: ['a', 'root'],
+  place: ['a', 'nodes'],
+  register: ['root', 'ledger'],
+  grant: ['ledger', 'capsule'],
+  retrieve: ['nodes', 'capsule', 'b'],
+  open: ['b'],
+}
 
 /** The twelve image places on a hospital plate: three rows of four. */
 function studySlot(p: Plate, i: number): Pt {
@@ -46,7 +55,7 @@ function studySlot(p: Plate, i: number): Pt {
 function nodeSlot(p: Plate, j: number): Pt {
   const u = (j % 3) - 1
   const v = Math.floor(j / 3) - 0.5
-  return [p.cx + (u - v) * 19.5, p.cy - 7 + (u + v) * 9.75]
+  return [p.cx + (u - v) * 15, p.cy - 5 + (u + v) * 7.5]
 }
 
 type Look = 'image' | 'cipher' | 'corrupt' | 'open'
@@ -60,7 +69,6 @@ const LOOKS: Record<Look, { top: string; left: string; right: string }> = {
 
 /** A cube drawn at the origin; its group carries the place as a CSS transform so moves ease. */
 function Cube({ at, look, opacity = 1, delay = 0, from }: { at: Pt; look: Look; opacity?: number; delay?: number; from?: Pt }) {
-  // a cube that arrives from somewhere starts there and eases to its place
   const [pos, setPos] = useState<Pt>(from ?? at)
   useEffect(() => {
     if (!from) {
@@ -76,7 +84,7 @@ function Cube({ at, look, opacity = 1, delay = 0, from }: { at: Pt; look: Look; 
       cancelAnimationFrame(inner)
     }
   }, [at[0], at[1], from?.[0], from?.[1]]) // eslint-disable-line react-hooks/exhaustive-deps
-  const f = cubeFaces({ x: 0, y: 0, w: CUBE, s: 7.5 })
+  const f = cubeFaces({ x: 0, y: 0, w: CUBE, s: 7 })
   const c = LOOKS[look]
   const style: CSSProperties = { transform: `translate(${pos[0]}px, ${pos[1]}px)`, opacity, transitionDelay: `${delay}ms` }
   return (
@@ -91,7 +99,7 @@ function Cube({ at, look, opacity = 1, delay = 0, from }: { at: Pt; look: Look; 
 function GlassPlate({ p, dim, alarm, onClick }: { p: Plate; dim?: boolean; alarm?: boolean; onClick?: () => void }) {
   const s = sides(p)
   return (
-    <g className={`ls-plate${dim ? ' is-dim' : ''}${alarm ? ' is-alarm' : ''}`} onClick={onClick} style={onClick ? { cursor: 'pointer' } : undefined}>
+    <g className={`ls-plate${dim ? ' is-dim' : ''}`} onClick={onClick} style={onClick ? { cursor: 'pointer' } : undefined}>
       <g filter="url(#ls-plate-shadow)">
         <path d={s.left} fill="url(#ls-side)" />
         <path d={s.right} fill="url(#ls-side)" />
@@ -111,10 +119,10 @@ function Badge({ at, r, on, alarm, children }: { at: Pt; r: number; on: boolean;
   )
 }
 
-function KeyGlyph({ at, dim }: { at: Pt; dim?: boolean }) {
+function KeyGlyph({ at }: { at: Pt }) {
   const [x, y] = at
   return (
-    <g fill="none" stroke={dim ? '#7a7f93' : '#fff'} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <g fill="none" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
       <circle cx={x - 5} cy={y} r="4.5" />
       <path d={`M${x - 0.5} ${y}h11M${x + 7} ${y}v4M${x + 10.5} ${y}v3`} />
     </g>
@@ -131,7 +139,19 @@ function LockGlyph({ at, open }: { at: Pt; open: boolean }) {
   )
 }
 
-const head = (h: string, n: number) => h.slice(0, n) + '…'
+const lines = (text: string) => text.split(' · ')
+
+function Lines({ x, y, text, className, anchor }: { x: number; y: number; text: string; className: string; anchor?: 'start' | 'middle' | 'end' }) {
+  return (
+    <text x={x} y={y} className={className} textAnchor={anchor}>
+      {lines(text).map((line, i) => (
+        <tspan key={i} x={x} dy={i === 0 ? 0 : '1.3em'}>
+          {line}
+        </tspan>
+      ))}
+    </text>
+  )
+}
 
 interface Props {
   run: RunApi
@@ -140,13 +160,23 @@ interface Props {
 }
 
 export function LiveScene({ run, copy, interactive }: Props) {
-  const { study, phase, dead, corrupt, aOffline, revoked, ledger, placement, result } = run
+  const { phase, dead, corrupt, aOffline, revoked, ledger, placement, result, held } = run
   const at = (q: Phase) => atLeast(phase, q)
   const deadSet = new Set(dead)
   const rejected = result && result.ok !== false ? result.rejected : result && result.ok === false && result.reason === 'missing' ? result.rejected : []
   const served = result && result.ok ? result.served : null
   const missing = new Set(result && result.ok === false && result.reason === 'missing' ? result.blobs : [])
   const fetched = at('retrieve') && !!(result && result.ok)
+
+  // which parts are in focus: the step's, or the proof's while one is on
+  let focus: Part[] = FOCUS[phase]
+  if (held) {
+    if (dead.length > 0) focus = ['nodes', 'ledger', 'b']
+    if (corrupt) focus = ['nodes', 'b']
+    if (aOffline) focus = ['a', 'nodes', 'b']
+    if (revoked) focus = ['capsule', 'ledger', 'b']
+  }
+  const dim = (part: Part) => (focus.length > 0 && !focus.includes(part) ? '' : undefined)
 
   const statusA = aOffline
     ? copy.statusA.offline
@@ -183,11 +213,8 @@ export function LiveScene({ run, copy, interactive }: Props) {
   }
   const rejectedNote = rejected.length ? copy.statusB.rejectedCopy(rejected[0].blob, rejected[0].node) : ''
 
-  // the ledger: the first two entries appear with their phases, the rest at once
   const entries = ledger.filter((_, k) => (k === 0 ? at('register') : k === 1 ? at('grant') : true))
-
   const studyLook: Look = at('encrypt') ? 'cipher' : 'image'
-  const liveCopies = placement.liveCopies
   const addedKeys = new Set(placement.added.map((a) => `${a.blob}:${a.node}`))
   const fromOf = (blob: number, node: number) => placement.added.find((a) => a.blob === blob && a.node === node)?.from
 
@@ -219,9 +246,9 @@ export function LiveScene({ run, copy, interactive }: Props) {
           <stop offset="1" stopColor="#d6d6ff" />
         </linearGradient>
         <linearGradient id="ls-line" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stopColor="#8b9bfd" stopOpacity=".2" />
+          <stop offset="0" stopColor="#8b9bfd" stopOpacity=".25" />
           <stop offset=".5" stopColor="#c9d0ff" stopOpacity=".9" />
-          <stop offset="1" stopColor="#8b9bfd" stopOpacity=".2" />
+          <stop offset="1" stopColor="#8b9bfd" stopOpacity=".25" />
         </linearGradient>
         <filter id="ls-plate-shadow" x="-12%" y="-25%" width="124%" height="160%" colorInterpolationFilters="sRGB">
           <feDropShadow dx="0" dy=".6" stdDeviation="4" floodColor="#000" floodOpacity=".2" result="shadow" />
@@ -236,65 +263,54 @@ export function LiveScene({ run, copy, interactive }: Props) {
         </filter>
       </defs>
 
-      {/* rails: from the source to the nodes, from the nodes to the recipient */}
-      <path d="M312 292C360 292 380 223 392 223" fill="none" stroke="url(#ls-line)" strokeWidth=".8" />
-      <path d="M808 223C830 223 850 292 894 292" fill="none" stroke="url(#ls-line)" strokeWidth=".8" />
-      <path d={`M${CAPSULE[0] - 26} ${CAPSULE[1]}H${LEDGER_X0 + LEDGER_STEP + 12}V${LEDGER_Y - 16}`} fill="none" stroke="url(#ls-line)" strokeWidth=".8" opacity=".5" />
+      {/* the network's spine, from the source through the nodes to the recipient */}
+      <path d={SPINE} fill="none" stroke="url(#ls-line)" strokeWidth=".9" />
 
-      {/* hospital A */}
-      <GlassPlate p={A} dim={aOffline} />
-      <text x={A.cx - A.w} y={A.cy - 100} className="ls-label">{copy.hospitalA}</text>
-      <text x={A.cx - A.w} y={A.cy - 83} className="ls-sub">{copy.sourceSub}</text>
-      <text x={A.cx - A.w} y={A.cy + 104} className={`ls-status${aOffline ? ' is-bad' : ''}`}>{statusA}</text>
-
-      {/* the study on A: twelve images, encrypted in place, kept by the hospital once copied out */}
-      <g className="ls-study">
+      {/* hospital A and its study */}
+      <g className="ls-part" data-dim={dim('a')}>
+        <GlassPlate p={A} dim={aOffline} />
+        <text x={A.cx - A.w} y={A.cy - 104} className="ls-label">{copy.hospitalA}</text>
+        <text x={A.cx - A.w} y={A.cy - 86} className="ls-sub">{copy.sourceSub}</text>
+        <Lines x={A.cx - A.w} y={A.cy + 92} text={statusA} className={`ls-status${aOffline ? ' is-bad' : ''}`} />
         {Array.from({ length: INSTANCES }, (_, i) => (
-          <Cube key={i} at={studySlot(A, i)} look={studyLook} opacity={!at('source') ? 0 : at('place') ? 0.32 : 1} delay={at('source') && !at('encrypt') ? i * 40 : 0} />
+          <Cube key={i} at={studySlot(A, i)} look={studyLook} opacity={!at('source') ? 0 : at('place') ? 0.32 : 1} delay={at('source') && !at('encrypt') ? i * 50 : 0} />
         ))}
       </g>
 
-      {/* the key and the root */}
-      <Badge at={KEY} r={17} on={at('key')}>
-        <KeyGlyph at={KEY} />
-      </Badge>
-      <text x={KEY[0] + 26} y={KEY[1] - 4} className={`ls-sub ls-fade${at('key') ? ' is-on' : ''}`}>{copy.key}</text>
-      <text x={KEY[0] + 26} y={KEY[1] + 12} className={`ls-mono ls-fade${at('key') ? ' is-on' : ''}`}>AES-256-GCM</text>
-      <g className={`ls-fade${at('digest') ? ' is-on' : ''}`}>
-        {Array.from({ length: INSTANCES }, (_, i) => {
-          const s = studySlot(A, i)
-          return <path key={i} d={`M${s[0]} ${s[1] - 8}L${ROOT[0]} ${ROOT[1] + 14}`} fill="none" stroke="#c9d0ff" strokeWidth=".5" opacity=".45" />
-        })}
-      </g>
-      <Badge at={ROOT} r={15} on={at('digest')}>
-        <circle cx={ROOT[0]} cy={ROOT[1]} r="3.5" fill="#14e7e8" />
-      </Badge>
-      <g className={`ls-fade${at('digest') ? ' is-on' : ''}`}>
-        <text x={ROOT[0] + 22} y={ROOT[1] - 2} className="ls-sub">{copy.root}</text>
-        <text x={ROOT[0] + 22} y={ROOT[1] + 13} className="ls-mono">{study ? head(study.root, 14) : ''}</text>
-        <text x={ROOT[0] + 22} y={ROOT[1] + 30} className="ls-sub">{copy.manifest} · <tspan className="ls-mono">{study ? head(study.manifestDigest, 10) : ''}</tspan></text>
+      {/* the study key */}
+      <g className="ls-part" data-dim={dim('key')}>
+        <Badge at={KEY} r={16} on={at('key')}>
+          <KeyGlyph at={KEY} />
+        </Badge>
+        <text x={KEY[0] + 24} y={KEY[1] + 5} className={`ls-sub ls-fade${at('key') ? ' is-on' : ''}`}>{copy.key}</text>
       </g>
 
-      {/* the nodes */}
-      <text x={600} y={78} className="ls-label" textAnchor="middle">{copy.nodes}</text>
-      <text x={600} y={95} className={`ls-sub ls-fade${at('place') ? ' is-on' : ''}`} textAnchor="middle">{copy.copies(liveCopies, INSTANCES * REPLICAS)}</text>
-      {NODES.map((p, n) => (
-        <g key={n}>
-          <GlassPlate p={p} dim={deadSet.has(n)} alarm={deadSet.has(n)} onClick={interactive ? () => run.toggleNode(n) : undefined} />
-          <text x={p.cx} y={p.cy + p.t + 30} className={`ls-sub${deadSet.has(n) ? ' is-bad' : ''}`} textAnchor="middle">
-            {deadSet.has(n) ? copy.off : n + 1}
-          </text>
-        </g>
-      ))}
-      {/* the fragments on the nodes: two copies of each, from the source's places */}
-      <g className="ls-copies">
+      {/* the study root: one value for the whole study */}
+      <g className="ls-part" data-dim={dim('root')}>
+        <path d={`M${A.cx + 36} ${A.cy - 38}L${ROOT[0] - 8} ${ROOT[1] + 13}`} fill="none" stroke="#c9d0ff" strokeWidth=".7" className={`ls-fade${at('digest') ? ' is-on' : ''}`} />
+        <Badge at={ROOT} r={15} on={at('digest')}>
+          <circle cx={ROOT[0]} cy={ROOT[1]} r="3.5" fill="#14e7e8" />
+        </Badge>
+        <text x={ROOT[0] + 22} y={ROOT[1] + 5} className={`ls-sub ls-fade${at('digest') ? ' is-on' : ''}`}>{copy.root}</text>
+      </g>
+
+      {/* the nodes, in a row on the spine */}
+      <g className="ls-part" data-dim={dim('nodes')}>
+        <text x={630} y={174} className="ls-label" textAnchor="middle">{copy.nodes}</text>
+        <text x={630} y={192} className={`ls-sub ls-fade${at('place') ? ' is-on' : ''}`} textAnchor="middle">{copy.copies(placement.liveCopies, INSTANCES * REPLICAS)}</text>
+        {NODES.map((p, n) => (
+          <g key={n}>
+            <GlassPlate p={p} dim={deadSet.has(n)} alarm={deadSet.has(n)} onClick={interactive ? () => run.toggleNode(n) : undefined} />
+            <text x={p.cx} y={p.cy + p.t + 44} className={`ls-sub${deadSet.has(n) ? ' is-bad' : ''}`} textAnchor="middle">
+              {deadSet.has(n) ? copy.off : n + 1}
+            </text>
+          </g>
+        ))}
         {NODES.map((p, n) =>
           placement.nodeBlobs[n].map((blob) => {
             const slot = nodeSlot(p, Math.max(0, placement.nodeBlobs[n].indexOf(blob)))
-            const isDead = deadSet.has(n)
             const isCorrupt = corrupt !== null && corrupt.blob === blob && corrupt.node === n
-            const added = addedKeys.has(`${blob}:${n}`)
-            const from = added ? fromOf(blob, n) : undefined
+            const from = addedKeys.has(`${blob}:${n}`) ? fromOf(blob, n) : undefined
             const fromPos = from !== undefined ? nodeSlot(NODES[from], Math.max(0, placement.nodeBlobs[from].indexOf(blob))) : undefined
             return (
               <Cube
@@ -302,18 +318,22 @@ export function LiveScene({ run, copy, interactive }: Props) {
                 at={at('place') ? slot : studySlot(A, blob)}
                 from={fromPos}
                 look={isCorrupt ? 'corrupt' : 'cipher'}
-                opacity={!at('place') ? 0 : isDead ? 0.15 : 1}
-                delay={at('place') ? blob * 45 : 0}
+                opacity={!at('place') ? 0 : deadSet.has(n) ? 0.15 : 1}
+                delay={at('place') ? blob * 55 : 0}
               />
             )
           }),
         )}
+        {rejected.map((r) => {
+          const s = nodeSlot(NODES[r.node], Math.max(0, placement.nodeBlobs[r.node].indexOf(r.blob)))
+          return <path key={`${r.blob}:${r.node}`} d={ring(s[0], s[1] - 2, 9)} fill="none" stroke="#ff6b7a" strokeWidth="1" />
+        })}
       </g>
 
-      {/* the ledger */}
-      <text x={LEDGER_X0 - 12} y={LEDGER_Y - 36} className="ls-label">{copy.ledger}</text>
-      <text x={LEDGER_X0 - 12} y={LEDGER_Y - 20} className="ls-sub">{copy.ledgerSub}</text>
-      <g className="ls-ledger">
+      {/* the ledger: a chain of entries under the spine */}
+      <g className="ls-part" data-dim={dim('ledger')}>
+        <text x={LEDGER_X0 - 48} y={LEDGER_Y - 34} className="ls-label">{copy.ledger}</text>
+        <text x={LEDGER_X0 - 48} y={LEDGER_Y - 17} className="ls-sub">{copy.ledgerSub}</text>
         {entries.map((e, k) => {
           const x = LEDGER_X0 + k * LEDGER_STEP
           const f = cubeFaces({ x, y: LEDGER_Y, w: 12, s: 9 })
@@ -323,63 +343,42 @@ export function LiveScene({ run, copy, interactive }: Props) {
               <path d={f.left} fill="url(#ls-cube-l)" />
               <path d={f.right} fill="url(#ls-cube-r)" />
               <path d={f.top} fill={e.kind === 'revoke' ? '#ff7a88' : '#d6d6ff'} />
-              <text x={x} y={LEDGER_Y + 32} className="ls-mono" textAnchor="middle">{head(e.hash, 8)}</text>
-              <text x={x} y={LEDGER_Y + 47} className="ls-tiny" textAnchor="middle">
-                {copy.entry[e.kind].split(' · ').map((line, i) => (
-                  <tspan key={i} x={x} dy={i === 0 ? 0 : '1.25em'}>
-                    {line}
-                  </tspan>
-                ))}
-              </text>
+              <Lines x={x} y={LEDGER_Y + 32} text={copy.entry[e.kind]} className="ls-tiny" anchor="middle" />
             </g>
           )
         })}
+        {run.lastRepair === 'blocked' ? <text x={LEDGER_X0 - 48} y={LEDGER_Y + 62} className="ls-sub is-bad">{copy.repairBlocked}</text> : null}
+        {run.lastRepair === 'nothing' ? <text x={LEDGER_X0 - 48} y={LEDGER_Y + 62} className="ls-sub">{copy.nothingToRepair}</text> : null}
       </g>
 
-      {/* the capsule */}
-      <Badge at={CAPSULE} r={24} on={at('grant')} alarm={revoked}>
-        <LockGlyph at={CAPSULE} open={!revoked} />
-      </Badge>
-      <text x={CAPSULE[0]} y={CAPSULE[1] + 46} className={`ls-sub ls-fade${at('grant') ? ' is-on' : ''}${revoked ? ' is-bad' : ''}`} textAnchor="middle">
-        <tspan x={CAPSULE[0]} className="ls-label">{copy.capsule}</tspan>
-        <tspan x={CAPSULE[0]} dy="16">{revoked ? copy.capsuleRevoked : copy.capsuleFor}</tspan>
-      </text>
+      {/* the capsule, on the way to hospital B */}
+      <g className="ls-part" data-dim={dim('capsule')}>
+        <path d={`M${CAPSULE[0]} ${CAPSULE[1] + 20}V250`} fill="none" stroke="#8b9bfd" strokeWidth=".8" className={`ls-fade${at('grant') ? ' is-on' : ''}`} />
+        <Badge at={CAPSULE} r={20} on={at('grant')} alarm={revoked}>
+          <LockGlyph at={CAPSULE} open={!revoked} />
+        </Badge>
+        <text x={CAPSULE[0] - 28} y={CAPSULE[1] - 2} className={`ls-label ls-fade${at('grant') ? ' is-on' : ''}`} textAnchor="end">{copy.capsule}</text>
+        <text x={CAPSULE[0] - 28} y={CAPSULE[1] + 15} className={`ls-sub ls-fade${at('grant') ? ' is-on' : ''}${revoked ? ' is-bad' : ''}`} textAnchor="end">{revoked ? copy.capsuleRevoked : copy.capsuleFor}</text>
+      </g>
 
-      {/* hospital B: its places fill from the nodes, one good copy of each fragment */}
-      <GlassPlate p={B} />
-      <text x={B.cx - B.w} y={B.cy - 100} className="ls-label">{copy.hospitalB}</text>
-      <text x={B.cx - B.w} y={B.cy - 83} className="ls-sub">{copy.recipientSub}</text>
-      <g className="ls-slots">
+      {/* hospital B: its places fill from the nodes */}
+      <g className="ls-part" data-dim={dim('b')}>
+        <GlassPlate p={B} />
+        <text x={B.cx - B.w} y={B.cy - 104} className="ls-label">{copy.hospitalB}</text>
+        <text x={B.cx - B.w} y={B.cy - 86} className="ls-sub">{copy.recipientSub}</text>
         {Array.from({ length: INSTANCES }, (_, i) => {
           const s = studySlot(B, i)
-          return <path key={i} d={poly([[s[0], s[1] - CUBE / 2], [s[0] + CUBE, s[1]], [s[0], s[1] + CUBE / 2], [s[0] - CUBE, s[1]]])} fill="none" stroke={missing.has(i) ? '#ff6b7a' : '#ffffff'} strokeOpacity={missing.has(i) ? 0.9 : 0.25} strokeWidth=".7" strokeDasharray="2 2" />
+          return <path key={i} d={poly([[s[0], s[1] - CUBE / 2], [s[0] + CUBE, s[1]], [s[0], s[1] + CUBE / 2], [s[0] - CUBE, s[1]]])} fill="none" stroke={missing.has(i) ? '#ff6b7a' : '#ffffff'} strokeOpacity={missing.has(i) ? 0.9 : 0.28} strokeWidth=".7" strokeDasharray="2 2" />
         })}
-      </g>
-      <g className="ls-received">
         {Array.from({ length: INSTANCES }, (_, i) => {
           const node = served ? served[i] : placement.holders[i][0]
           const fromPos = node !== undefined && node >= 0 ? nodeSlot(NODES[node], Math.max(0, placement.nodeBlobs[node].indexOf(i))) : studySlot(A, i)
           const show = fetched && !revoked
-          return <Cube key={i} at={show ? studySlot(B, i) : fromPos} look={at('open') ? 'open' : 'cipher'} opacity={show ? 1 : 0} delay={show ? i * 45 : 0} />
+          return <Cube key={i} at={show ? studySlot(B, i) : fromPos} look={at('open') ? 'open' : 'cipher'} opacity={show ? 1 : 0} delay={show ? i * 55 : 0} />
         })}
+        <Lines x={B.cx - B.w} y={B.cy + 92} text={statusB} className={`ls-status${statusBClass ? ' is-' + statusBClass : ''}`} />
+        {rejectedNote ? <Lines x={B.cx - B.w} y={B.cy + 128} text={rejectedNote} className="ls-sub is-bad" /> : null}
       </g>
-      <text x={B.cx - B.w + 30} y={B.cy + 104} className={`ls-status${statusBClass ? ' is-' + statusBClass : ''}`}>{statusB}</text>
-      {rejectedNote ? (
-        <text x={B.cx - B.w + 30} y={B.cy + 121} className="ls-sub is-bad">
-          {rejectedNote.split(' · ').map((line, i) => (
-            <tspan key={i} x={B.cx - B.w + 30} dy={i === 0 ? 0 : '1.25em'}>
-              {line}
-            </tspan>
-          ))}
-        </text>
-      ) : null}
-      {rejected.map((r) => {
-        const s = nodeSlot(NODES[r.node], Math.max(0, placement.nodeBlobs[r.node].indexOf(r.blob)))
-        return <path key={`${r.blob}:${r.node}`} d={ring(s[0], s[1] - 2, 9)} fill="none" stroke="#ff6b7a" strokeWidth="1" />
-      })}
-      {run.lastRepair === 'blocked' ? <text x={600} y={LEDGER_Y + 72} className="ls-sub is-bad" textAnchor="middle">{copy.repairBlocked}</text> : null}
-      {run.lastRepair === 'nothing' ? <text x={600} y={LEDGER_Y + 72} className="ls-sub" textAnchor="middle">{copy.nothingToRepair}</text> : null}
-      {NODE_COUNT > 4 ? null : null}
     </svg>
   )
 }

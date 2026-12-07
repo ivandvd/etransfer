@@ -665,9 +665,54 @@ export function Controls({ c, run }: { c: Copy; run: RunApi }) {
 }
 
 /** The mechanism, its controls and the four proofs, on a dark panel. */
+const STEP_ORDER = ['source', 'key', 'encrypt', 'digest', 'place', 'register', 'grant', 'retrieve', 'open'] as const
+const PROOF_KEYS: ProofKey[] = ['node', 'byte', 'offline', 'revoke']
+
+/** One line of story above the scene: the step in focus, or the proof that is on. */
+function LiveCaption({ c, run }: { c: Copy; run: RunApi }) {
+  const active = PROOF_KEYS.find((k) => proofActive(run, k))
+  if (active) {
+    const p = c.proofItems.find((x) => x.key === active)
+    return (
+      <div className="live-cap is-proof">
+        <div className="live-cap-step">{c.figure.proofLabel}</div>
+        <div>
+          <b>{p ? p.title : ''}</b>
+          <p>{p ? p.body : ''}</p>
+        </div>
+        <div className="live-cap-rail">
+          {STEP_ORDER.map((s) => (
+            <i key={s} className="is-on" />
+          ))}
+        </div>
+      </div>
+    )
+  }
+  const idx = Math.max(0, (STEP_ORDER as readonly string[]).indexOf(run.phase))
+  const step = c.figure.steps[STEP_ORDER[idx]]
+  return (
+    <div className="live-cap">
+      <div className="live-cap-step">
+        {idx + 1}
+        <span>/{STEP_ORDER.length}</span>
+      </div>
+      <div>
+        <b>{step.title}</b>
+        <p>{step.text}</p>
+      </div>
+      <div className="live-cap-rail">
+        {STEP_ORDER.map((s, i) => (
+          <i key={s} className={i <= idx ? 'is-on' : ''} />
+        ))}
+      </div>
+    </div>
+  )
+}
+
 export function LivePanel({ c, run, title, note }: { c: Copy; run: RunApi; title: string; note: string }) {
   return (
     <div className="live reveal" id="live">
+      <LiveCaption c={c} run={run} />
       <div className="live-scene">
         <LiveScene run={run} copy={c.figure} interactive />
       </div>

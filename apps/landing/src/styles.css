@@ -621,6 +621,20 @@
   .ls-fade.is-on { opacity: 1; }
   .ls-plate { transition: opacity 0.4s ease; }
   .ls-plate.is-dim { opacity: 0.35; }
+  .ls-part { transition: opacity 0.6s ease; }
+  .ls-part[data-dim] { opacity: 0.28; }
+  /* the caption above the scene */
+  .live-cap { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 8px 24px; align-items: start; }
+  .live-cap-step { font-size: 54px; line-height: 1; font-weight: 200; color: #fff; letter-spacing: -0.02em; }
+  .live-cap-step span { font-size: 16px; color: #8a93a3; margin-left: 2px; }
+  .live-cap b { display: block; font-size: 22px; line-height: 1.25; font-weight: 600; color: #fff; }
+  .live-cap p { margin-top: 6px; font-size: 15px; line-height: 1.5; color: #b4bcc8; max-width: 62ch; }
+  .live-cap-rail { grid-column: 1 / -1; display: flex; gap: 6px; margin-top: 8px; }
+  .live-cap-rail i { display: block; flex: 1; height: 2px; background: rgb(255 255 255 / 0.16); transition: background 0.4s ease; }
+  .live-cap-rail i.is-on { background: #14e7e8; }
+  .live-cap.is-proof .live-cap-step { font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #14e7e8; padding-top: 8px; }
+  .live-cap.is-proof b { color: #14e7e8; }
+  .live-cap.is-proof .live-cap-rail i { background: #14e7e8; opacity: 0.45; }
   .live-item { padding: 14px 0; border-top: 1px solid rgb(255 255 255 / 0.18); }
   .live-item b { display: block; font-size: 15px; font-weight: 600; }
   .live-item p { margin-top: 4px; font-size: 14px; line-height: 1.45; color: #b4bcc8; }

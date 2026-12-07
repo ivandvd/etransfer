@@ -44,6 +44,18 @@ const figure: FigureCopy = {
     deniedRevoked: 'odmowa · zgoda odwołana',
     deniedMissing: (count) => `brak poprawnej kopii ${count === 1 ? '1 fragmentu' : `${count} fragmentów`} · badanie nieodczytane`,
   },
+  proofLabel: 'Dowód',
+  steps: {
+    source: { title: 'Badanie powstaje w szpitalu', text: 'Dwanaście obrazów trafia do bramy E-Transfer prosto z PACS. W tej postaci nie opuszczą szpitala.' },
+    key: { title: 'Brama generuje klucz badania', text: 'Jeden klucz AES-256-GCM na jedno badanie. Nigdy nie wychodzi poza szpital w postaci jawnej.' },
+    encrypt: { title: 'Każdy obraz zostaje zaszyfrowany', text: 'Z dwunastu obrazów powstaje dwanaście zaszyfrowanych fragmentów.' },
+    digest: { title: 'Każdy fragment dostaje skrót', text: 'Skróty składają się w korzeń badania: jedną wartość, która potwierdzi, że nic się nie zmieniło.' },
+    place: { title: 'Fragmenty rozchodzą się po węzłach', text: 'Dwie kopie każdego fragmentu, zawsze na różnych węzłach. Żaden węzeł nie ma całego badania.' },
+    register: { title: 'Rejestr zapisuje korzeń badania', text: 'Wpis w prywatnym łańcuchu. Od tej chwili każda zmiana w badaniu byłaby widoczna.' },
+    grant: { title: 'Szpital A wydaje zgodę', text: 'Klucz badania zostaje zamknięty w kapsule dla Szpitala B na 24 godziny. Zgoda też trafia do rejestru.' },
+    retrieve: { title: 'Szpital B pobiera fragmenty', text: 'Z węzłów, nie ze Szpitala A. Każdą kopię porównuje ze skrótem, zanim ją przyjmie.' },
+    open: { title: 'Badanie otwiera się u odbiorcy', text: 'Klucz z kapsuły odszyfrowuje fragmenty. Dwanaście obrazów, zweryfikowanych.' },
+  },
   repairBlocked: 'naprawa wstrzymana · jeden węzeł musiałby przechowywać całe badanie',
   nothingToRepair: 'wszystkie fragmenty mają dwie kopie',
 }

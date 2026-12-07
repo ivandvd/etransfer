@@ -44,6 +44,18 @@ const figure: FigureCopy = {
     deniedRevoked: 'refused · grant revoked',
     deniedMissing: (count) => `no valid copy of ${count === 1 ? '1 fragment' : `${count} fragments`} · study not read`,
   },
+  proofLabel: 'Proof',
+  steps: {
+    source: { title: 'The study is made in the hospital', text: 'Twelve images reach the E-Transfer gateway straight from PACS. In this form they never leave the hospital.' },
+    key: { title: 'The gateway generates a study key', text: 'One AES-256-GCM key per study. It never leaves the hospital in the clear.' },
+    encrypt: { title: 'Every image is encrypted', text: 'Twelve images become twelve encrypted fragments.' },
+    digest: { title: 'Every fragment gets a digest', text: 'The digests fold into the study root: one value that will prove nothing has changed.' },
+    place: { title: 'The fragments spread across the nodes', text: 'Two copies of every fragment, always on different nodes. No node holds a whole study.' },
+    register: { title: 'The ledger records the study root', text: 'An entry in the private chain. From now on any change to the study would show.' },
+    grant: { title: 'Hospital A grants access', text: 'The study key is sealed in a capsule for Hospital B for 24 hours. The consent goes into the ledger too.' },
+    retrieve: { title: 'Hospital B fetches the fragments', text: 'From the nodes, not from Hospital A. Every copy is checked against its digest before it is accepted.' },
+    open: { title: 'The study opens at the recipient', text: 'The key from the capsule decrypts the fragments. Twelve images, verified.' },
+  },
   repairBlocked: 'repair held · one node would have to store the whole study',
   nothingToRepair: 'every fragment has two copies',
 }

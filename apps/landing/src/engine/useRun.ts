@@ -33,17 +33,17 @@ export interface RunApi {
 /** The run plays through once, holds on the open study, then plays again. */
 const LOOP: [Phase, number][] = [
   ['blank', 0],
-  ['source', 500],
-  ['key', 1400],
-  ['encrypt', 2300],
-  ['digest', 3500],
-  ['place', 4700],
-  ['register', 7100],
-  ['grant', 8600],
-  ['retrieve', 10000],
-  ['open', 11200],
+  ['source', 400],
+  ['key', 2800],
+  ['encrypt', 5200],
+  ['digest', 7600],
+  ['place', 10000],
+  ['register', 13400],
+  ['grant', 15800],
+  ['retrieve', 18200],
+  ['open', 21000],
 ]
-const LOOP_LENGTH = 18500
+const LOOP_LENGTH = 28000
 
 export function useRun(): RunApi {
   const [study, setStudy] = useState<Study | null>(null)

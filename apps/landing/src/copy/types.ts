@@ -41,6 +41,10 @@ export interface FigureCopy {
   }
   repairBlocked: string
   nothingToRepair: string
+  /** the caption shown while a proof is on */
+  proofLabel: string
+  /** one caption per step of the run */
+  steps: Record<'source' | 'key' | 'encrypt' | 'digest' | 'place' | 'register' | 'grant' | 'retrieve' | 'open', { title: string; text: string }>
 }
 
 export type ProofKey = 'node' | 'byte' | 'offline' | 'revoke'
