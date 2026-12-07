@@ -18,8 +18,11 @@ export function GlassFlower() {
     canvas.className = 'flower-canvas'
     el.appendChild(canvas)
     let renderer: FlowerRenderer | null = null
+    // ?hero=scan puts a slice of the study inside each lens (a look under review)
+    const scan = new URLSearchParams(window.location.search).get('hero') === 'scan'
     try {
       renderer = new FlowerRenderer(canvas, {
+        scan,
         onReady: () => setReady(true),
         onError: (error) => {
           console.warn('glass flower: falling back to the CSS ring', error)

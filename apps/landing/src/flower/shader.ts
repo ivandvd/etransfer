@@ -30,6 +30,9 @@ uniform int uSamples;
 uniform int uSteps;
 uniform int uStepsInside;
 uniform mat4 uLenses[8];
+// eight slices of the study in a 4 by 2 atlas, and how strongly they show
+uniform sampler2D uSlices;
+uniform float uScan;
 
 out vec4 fragColor;
 
@@ -175,6 +178,23 @@ vec4 trace(vec3 origin, vec3 dir) {
     }
     if (insideId >= 0) throughput *= exp(-vec3(0.68, 0.20, 0.16) * hit.dist);
     vec3 point = ro + rd * hit.dist;
+    if (uScan > 0.0 && insideId >= 0) {
+      // a slice of the study lies in the lens's mid-plane: where the path
+      // inside the glass crosses it, dense tissue takes a little light
+      mat4 mi = uLenses[insideId];
+      vec3 a = toLocal(ro - mi[3].xyz, mi);
+      vec3 b = toLocal(point - mi[3].xyz, mi);
+      if (a.z * b.z < 0.0) {
+        vec2 c = mix(a.xy, b.xy, a.z / (a.z - b.z)) / (RADIUS * 0.94);
+        vec2 uv = vec2((c.y + 1.0) * 0.5, (1.0 - c.x) * 0.5);
+        if (all(greaterThan(uv, vec2(0.0))) && all(lessThan(uv, vec2(1.0)))) {
+          vec2 cell = vec2(float(insideId % 4), float(insideId / 4));
+          float v = texture(uSlices, (uv + cell) / vec2(4.0, 2.0)).r;
+          float dens = smoothstep(0.08, 0.95, v);
+          throughput *= mix(vec3(1.0), vec3(0.42, 0.55, 0.60), dens * uScan);
+        }
+      }
+    }
     vec3 outward = worldNormal(point, hit.id);
     bool exiting = insideId >= 0;
     vec3 n = exiting ? -outward : outward;

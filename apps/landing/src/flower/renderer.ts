@@ -4,6 +4,7 @@
 // rays per pixel (then resolution) when frames run slow.
 import { FRAGMENT, VERTEX } from './shader'
 import { PETALS, lensMatrices } from './scene'
+import { INSTANCES, makeSlice } from '../engine/study'
 
 /** rays per pixel while the flower moves, and for a frame drawn at rest */
 const LIVE_SAMPLES = 4
@@ -28,13 +29,30 @@ const SMOOTH_FPS = 57
 const HEALTHY_WINDOWS = 5
 
 export interface FlowerCallbacks {
+  /** put a slice of the study inside each lens */
+  scan?: boolean
   /** the first frame is on the canvas */
   onReady(): void
   /** WebGL is unusable; the caller should show something else */
   onError(error: unknown): void
 }
 
-const UNIFORMS = ['uResolution', 'uZoom', 'uIridescence', 'uThickness', 'uDispersion', 'uSamples', 'uSteps', 'uStepsInside', 'uLenses'] as const
+const UNIFORMS = ['uResolution', 'uZoom', 'uIridescence', 'uThickness', 'uDispersion', 'uSamples', 'uSteps', 'uStepsInside', 'uLenses', 'uSlices', 'uScan'] as const
+/** the slice atlas: eight slices of SLICE_PX a side in a 4 by 2 grid */
+const SLICE_PX = 256
+const SLICE_SEED = 4242
+
+function sliceAtlas(): Uint8Array {
+  const w = SLICE_PX * 4
+  const atlas = new Uint8Array(w * SLICE_PX * 2)
+  for (let k = 0; k < PETALS; k++) {
+    const slice = makeSlice(Math.round((k / (PETALS - 1)) * (INSTANCES - 1)), SLICE_SEED, SLICE_PX)
+    const ox = (k % 4) * SLICE_PX
+    const oy = Math.floor(k / 4) * SLICE_PX
+    for (let y = 0; y < SLICE_PX; y++) atlas.set(slice.subarray(y * SLICE_PX, (y + 1) * SLICE_PX), (oy + y) * w + ox)
+  }
+  return atlas
+}
 type Uniform = (typeof UNIFORMS)[number]
 
 export class FlowerRenderer {
@@ -48,6 +66,7 @@ export class FlowerRenderer {
   private resizeObserver: ResizeObserver | null = null
   private intersection: IntersectionObserver | null = null
   private devicePixels: [number, number] | null = null
+  private texture: WebGLTexture | null = null
   private raf = 0
   private previous = 0
   private ready = false
@@ -122,6 +141,17 @@ export class FlowerRenderer {
       gl.uniform1f(this.loc.uDispersion, 0.018)
       gl.uniform1i(this.loc.uSteps, 56)
       gl.uniform1i(this.loc.uStepsInside, 192)
+      this.texture = gl.createTexture()
+      gl.activeTexture(gl.TEXTURE0)
+      gl.bindTexture(gl.TEXTURE_2D, this.texture)
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1)
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, SLICE_PX * 4, SLICE_PX * 2, 0, gl.RED, gl.UNSIGNED_BYTE, sliceAtlas())
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+      gl.uniform1i(this.loc.uSlices, 0)
+      gl.uniform1f(this.loc.uScan, this.callbacks.scan ? 0.45 : 0)
       this.ready = true
       this.connect()
       this.resize()
@@ -312,6 +342,8 @@ export class FlowerRenderer {
     this.cleanup.abort()
     this.resizeObserver?.disconnect()
     this.intersection?.disconnect()
+    if (this.texture) this.gl.deleteTexture(this.texture)
+    this.texture = null
   }
 
   dispose() {
