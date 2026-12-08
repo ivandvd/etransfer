@@ -5,3 +5,6 @@ dist-ssr/
 .DS_Store
 Thumbs.db
 apps/landing/public/concepts/
+
+# review films, not part of the site
+films/
