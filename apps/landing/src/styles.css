@@ -415,7 +415,6 @@
       radial-gradient(130% 70% at 10% 115%, #d9ff8a 0%, #14e7e8 28%, rgb(11 27 58 / 0) 62%),
       radial-gradient(80% 50% at 100% 0%, #475ff2 0%, rgb(11 27 58 / 0) 60%),
       linear-gradient(180deg, #070b16, #0b1b3a);
-    transition: transform 0.5s var(--ease-out);
   }
   .proof-card-1 {
     background:
@@ -429,7 +428,6 @@
       radial-gradient(80% 50% at 100% 0%, #152271 0%, rgb(11 27 58 / 0) 60%),
       linear-gradient(180deg, #070b16, #06101c);
   }
-  .proof-card:hover { transform: translateY(-4px); }
   .proof-card-text { display: flex; flex-direction: column; gap: 10px; max-width: 22em; }
   .proof-card-text b { font: 600 24px/1.25 var(--font-sans); }
   .proof-card-text span { font-size: 14.5px; line-height: 1.45; color: rgb(255 255 255 / 0.82); }

@@ -13,8 +13,8 @@ const PIECES = 9
  * page, shown unseen (fixed over the viewport at 1.2% opacity) one after
  * another for a few frames each, shortly after load. The graphics driver
  * builds a program the first time it draws a new kind of picture (a blurred
- * word, a gradient card, an SVG shadow at a given scale, a lifted card, the
- * diagram's groups half faded in) and holds the screen for up to a few hundred
+ * word, a gradient card, an SVG shadow at a given scale, the diagram's groups
+ * half faded in) and holds the screen for up to a few hundred
  * milliseconds each time; this way the programs are built while the hero is
  * at rest rather than while the visitor scrolls.
  */
@@ -125,7 +125,7 @@ export function Rehearsal({ c }: { c: Copy }) {
       {piece === 7 && (
         <div className="rh-proofs">
           {[0, 1, 2].map((k) => (
-            <div key={k} className={`proof-card proof-card-${k}`} style={k === 0 ? { willChange: 'transform', transform: 'translateY(-4px)' } : undefined}>
+            <div key={k} className={`proof-card proof-card-${k}`}>
               <span className="proof-card-text">
                 <b>{h.proofs.cards[k].title}</b>
               </span>
