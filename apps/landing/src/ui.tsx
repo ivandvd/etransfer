@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import type { Copy, Faq, Feature, FeatureIcon, Mark as MarkKind, PageLink, ProofKey, StandardsList, Stat, WhoTable } from './copy'
 import { href, type PageKey } from './routes'
 import type { Lang } from './i18n'
@@ -377,36 +377,6 @@ export function LinkPill({ link, lang, variant, arrow }: { link: PageLink; lang:
 
 const otherLang = (lang: Lang): Lang => (lang === 'pl' ? 'en' : 'pl')
 
-export function Utility({ c, page }: { c: Copy; page: PageKey }) {
-  const lang = c.lang
-  return (
-    <div className="utility">
-      <div className="wrap utility-row">
-        <a className="utility-pill" href={href(c.utility.discover, lang)}>
-          {c.utility.discover.label}
-          <Chevron />
-        </a>
-        <div className="utility-links">
-          <a href={href(c.utility.help, lang)}>
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
-              <path d="M6.2 6.3a1.9 1.9 0 1 1 2.7 1.7c-.6.3-.9.7-.9 1.3M8 11.4h.01" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-            </svg>
-            {c.utility.help.label}
-          </a>
-          <a href={href({ page }, otherLang(lang))} hrefLang={otherLang(lang)} title={c.utility.langTitle}>
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
-              <path d="M1.5 8h13M8 1.5c2.2 2 2.2 11 0 13M8 1.5c-2.2 2-2.2 11 0 13" fill="none" stroke="currentColor" strokeWidth="1.3" />
-            </svg>
-            {c.utility.langLabel}
-          </a>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 export function Header({ c, page }: { c: Copy; page: PageKey }) {
   const lang = c.lang
   const [dark, setDark] = useState(false)
@@ -454,6 +424,13 @@ export function Header({ c, page }: { c: Copy; page: PageKey }) {
           ))}
         </nav>
         <div className="header-right">
+          <a className="lang" href={href({ page }, otherLang(lang))} hrefLang={otherLang(lang)} title={c.utility.langTitle}>
+            <svg viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.3" />
+              <path d="M1.5 8h13M8 1.5c2.2 2 2.2 11 0 13M8 1.5c-2.2 2-2.2 11 0 13" fill="none" stroke="currentColor" strokeWidth="1.3" />
+            </svg>
+            {c.utility.langLabel}
+          </a>
           <LinkPill link={c.nav.cta} lang={lang} variant={dark ? 'light' : 'dark'} />
           <button
             className="burger"
@@ -474,6 +451,9 @@ export function Header({ c, page }: { c: Copy; page: PageKey }) {
 
 export function Footer({ c, page }: { c: Copy; page: PageKey }) {
   const lang = c.lang
+  const f = c.footer
+  const products = { title: f.productsTitle, links: c.home.products.cards.map((card) => ({ ...card.link, label: card.title })) }
+  const columns = [f.columns[0], f.columns[1], products, ...f.columns.slice(2)]
   return (
     <footer className="footer" id="kontakt" data-dark="">
       <div className="wrap">
@@ -483,18 +463,29 @@ export function Footer({ c, page }: { c: Copy; page: PageKey }) {
               <Mark />
               <span>{c.brand.wordmark}</span>
             </a>
-            <p className="footer-about">{c.footer.about}</p>
+            <p className="footer-about">{f.about}</p>
           </div>
           <div className="footer-contact">
-            <h3>{c.footer.contactTitle}</h3>
-            <p>{c.footer.contactText}</p>
-            <a className="footer-lang" href={href({ page }, otherLang(lang))} hrefLang={otherLang(lang)} title={c.utility.langTitle}>
+            <h3>{f.contactTitle}</h3>
+            <a className="footer-link" href={href(f.contactLink, lang)}>
+              {f.contactLink.label}
+              <Arrow />
+            </a>
+            <a className="footer-link" href={href({ page }, otherLang(lang))} hrefLang={otherLang(lang)}>
               {c.utility.langTitle}
             </a>
           </div>
+          <div className="footer-standards">
+            <h3>{f.standardsTitle}</h3>
+            <ul>
+              {f.standards.map((s) => (
+                <li key={s}>{s}</li>
+              ))}
+            </ul>
+          </div>
         </div>
         <div className="footer-cols">
-          {c.footer.columns.map((col) => (
+          {columns.map((col) => (
             <div key={col.title} className="footer-col">
               <h3>{col.title}</h3>
               {col.links.map((l) => (
@@ -508,8 +499,8 @@ export function Footer({ c, page }: { c: Copy; page: PageKey }) {
       </div>
       <div className="footer-bar">
         <div className="wrap footer-bar-row">
-          <span>{c.footer.legal}</span>
-          <span>{c.footer.note}</span>
+          <span>{f.legal}</span>
+          <span>{f.note}</span>
         </div>
       </div>
     </footer>
@@ -725,11 +716,11 @@ export function FaqSection({ title, items }: { title: string; items: Faq[] }) {
   )
 }
 
-export function CtaSection({ title, lede, button, lang, art }: { title: string; lede: string; button: PageLink; lang: Lang; art: ReactNode }) {
+export function CtaSection({ title, lede, button, lang }: { title: string; lede: string; button: PageLink; lang: Lang }) {
   return (
     <section className="cta" data-stage="15">
-      <div className="wrap cta-grid">
-        <div>
+      <div className="wrap">
+        <div className="cta-text">
           <h2 data-words="stage" data-step="0">
             <Words text={title} />
           </h2>
@@ -737,9 +728,6 @@ export function CtaSection({ title, lede, button, lang, art }: { title: string; 
           <div className="cta-action" data-step="180">
             <LinkPill link={button} lang={lang} />
           </div>
-        </div>
-        <div className="cta-art" data-step="60">
-          {art}
         </div>
       </div>
     </section>

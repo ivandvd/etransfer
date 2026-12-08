@@ -33,22 +33,3 @@ export function GlassRing() {
     </div>
   )
 }
-
-/** Two large glass tiles for the closing call, the same material as the ring. */
-export function GlassPair() {
-  const [slices, setSlices] = useState<Uint8Array[] | null>(null)
-  useEffect(() => {
-    setSlices([makeSlice(5, 11, RES), makeSlice(8, 11, RES)])
-  }, [])
-  return (
-    <div className="pair" aria-hidden="true">
-      {[0, 1].map((i) => (
-        <div key={i} className={`pair-tile pair-tile-${i}`}>
-          <div className="petal-edge">
-            <div className="petal-glass">{slices ? <GrayCanvas bytes={slices[i]} size={RES} /> : null}</div>
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}

@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import type { Copy } from '../copy'
 import { href } from '../routes'
 import { useRun } from '../engine/useRun'
-import { GlassPair } from '../figure/GlassRing'
 import { GlassFlower } from '../flower/GlassFlower'
 import { PlatformDiagram, usePlatformSection } from '../diagram/PlatformDiagram'
 import { Arrow, Chevron, CtaSection, FeaturesSection, LinkPill, LivePanel, Marquee, Pill, Stats, Strip, TabIcon, Words, proofActions, proofActive } from '../ui'
@@ -142,7 +141,7 @@ export function Home({ c }: { c: Copy }) {
         </div>
       </section>
 
-      <CtaSection title={h.cta.title} lede={h.cta.lede} button={h.cta.button} lang={lang} art={<GlassPair />} />
+      <CtaSection title={h.cta.title} lede={h.cta.lede} button={h.cta.button} lang={lang} />
     </>
   )
 }

@@ -2,23 +2,17 @@ import type { Copy, HeroArt } from '../copy'
 import type { SubPageKey } from '../routes'
 import { useRun } from '../engine/useRun'
 import { BandFlow } from '../scene/BandFlow'
-import { GlassPair } from '../figure/GlassRing'
 import { GlassFlower } from '../flower/GlassFlower'
 import { CtaSection, FaqSection, FeaturesSection, LinkPill, LivePanel, StandardsSection, Stats, WhoTableSection, Words } from '../ui'
 
 function Art({ kind }: { kind: HeroArt }) {
-  if (kind === 'bloom') return <GlassFlower />
   if (kind === 'film')
     return (
       <div className="art-film" aria-hidden="true">
         <BandFlow fit="meet" />
       </div>
     )
-  return (
-    <div className="art-pair">
-      <GlassPair />
-    </div>
-  )
+  return <GlassFlower />
 }
 
 function Live({ c, title, note }: { c: Copy; title: string; note: string }) {
@@ -112,7 +106,7 @@ export function SubPage({ c, page }: { c: Copy; page: SubPageKey }) {
 
       <FaqSection title={p.faq.title} items={p.faq.items} />
 
-      <CtaSection title={p.cta.title} lede={p.cta.lede} button={p.cta.button} lang={lang} art={<GlassPair />} />
+      <CtaSection title={p.cta.title} lede={p.cta.lede} button={p.cta.button} lang={lang} />
     </>
   )
 }

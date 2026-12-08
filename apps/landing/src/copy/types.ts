@@ -64,7 +64,7 @@ export interface PageLink {
 
 export type FeatureIcon = 'lock' | 'nodes' | 'key' | 'ledger'
 export type Mark = 'yes' | 'partial' | 'no'
-export type HeroArt = 'bloom' | 'pair' | 'film'
+export type HeroArt = 'bloom' | 'film'
 
 /** The short labels around the platform diagram. */
 export interface DiagramCallouts {
@@ -161,7 +161,7 @@ export interface HomeCopy {
 export interface Copy {
   lang: Lang
   brand: { name: string; wordmark: string }
-  utility: { discover: PageLink; help: PageLink; langLabel: string; langTitle: string }
+  utility: { langLabel: string; langTitle: string }
   nav: { items: PageLink[]; cta: PageLink; menu: string; close: string }
   home: HomeCopy
   pages: Record<SubPageKey, PageCopy>
@@ -170,7 +170,10 @@ export interface Copy {
   footer: {
     about: string
     contactTitle: string
-    contactText: string
+    contactLink: PageLink
+    standardsTitle: string
+    standards: string[]
+    productsTitle: string
     columns: { title: string; links: PageLink[] }[]
     legal: string
     note: string

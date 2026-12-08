@@ -143,8 +143,6 @@ export const pl: Copy = {
   lang: 'pl',
   brand: { name: 'E-Transfer', wordmark: 'e-transfer' },
   utility: {
-    discover: { label: 'Poznaj E-Transfer', page: 'platform' },
-    help: { label: 'Jak dołączyć do pilotażu?', page: 'contact' },
     langLabel: 'EN',
     langTitle: 'English version',
   },
@@ -379,7 +377,7 @@ export const pl: Copy = {
         lede:
           'Brama E-Transfer ma stanąć obok Państwa PACS, pobrać badanie przez DICOMweb, zaszyfrować je u Państwa i przekazać jako fragmenty. Placówka odbierająca otrzyma badanie w swoim systemie, a Państwo zachowają archiwum i kontrolę nad zgodami.',
         cta: { label: 'Zobacz platformę', page: 'platform' },
-        art: 'pair',
+        art: 'bloom',
       },
       statement: {
         title: 'Bez wymiany oprogramowania, bez nowej przeglądarki, bez centralnej kopii.',
@@ -500,7 +498,7 @@ export const pl: Copy = {
         lede:
           'E-Transfer ma przekazywać Twoje badania obrazowe między placówkami bez płyty w torbie i bez powtarzania badań. Każdy dostęp zostawia ślad, który masz zobaczyć w swoim koncie pacjenta.',
         cta: { label: 'Zobacz dowody', page: 'platform', hash: '#live' },
-        art: 'pair',
+        art: 'bloom',
       },
       statement: {
         title: 'Dane zostają w szpitalu, kontrola zostaje przy Tobie.',
@@ -611,7 +609,7 @@ export const pl: Copy = {
         title: 'Od rozpoznania do kontrolowanego pilotażu w około 6–10 miesięcy.',
         lede: 'Plan w czterech etapach, z bramkami decyzyjnymi, które muszą zostać zamknięte, zanim pojawią się dane rzeczywiste.',
         cta: { label: 'Zobacz platformę', page: 'platform' },
-        art: 'pair',
+        art: 'bloom',
       },
       statement: {
         title: 'Pierwszy sprawdzalny rezultat.',
@@ -666,7 +664,7 @@ export const pl: Copy = {
         lede:
           'Dane kontaktowe podamy wraz z ogłoszeniem pilotażu. Do tego czasu zapraszamy do zapoznania się z platformą, drogą do pilotażu i tym, czego wymaga udział placówki.',
         cta: { label: 'Zobacz harmonogram', page: 'roadmap' },
-        art: 'pair',
+        art: 'bloom',
       },
       statement: {
         title: 'Co warto przygotować przed rozmową.',
@@ -708,7 +706,10 @@ export const pl: Copy = {
     about:
       'E-Transfer to projektowana warstwa wymiany danych medycznych w Polsce. Badanie jest szyfrowane u źródła, dzielone na fragmenty i rozpraszane w sieci węzłów, a prywatny rejestr potwierdza integralność i każdą zgodę. Projekt jest w fazie przygotowań; pilotaż z udziałem szpitali jest planowany po weryfikacji koncepcji.',
     contactTitle: 'Kontakt',
-    contactText: 'Dane kontaktowe podamy wraz z ogłoszeniem pilotażu.',
+    contactLink: { label: 'Napisz do nas', page: 'contact' },
+    standardsTitle: 'Projektowany pod standardy',
+    standards: ['DICOM i DICOMweb', 'HL7 FHIR', 'RODO, art. 9 i 35', 'EHDS', 'Platforma P1 i IKP'],
+    productsTitle: 'Produkty',
     columns: [
       {
         title: 'Dla kogo',
@@ -739,16 +740,9 @@ export const pl: Copy = {
           { label: 'Kontakt', page: 'contact' },
         ],
       },
-      {
-        title: 'Język',
-        links: [
-          { label: 'Polski', page: 'home' },
-          { label: 'English version', page: 'home' },
-        ],
-      },
     ],
     legal: '© 2026 E-Transfer',
-    note: 'Ta strona opisuje planowany system, nie usługę dostępną dziś. Wszystkie dane w schemacie są wygenerowane; żadne dane pacjentów nie są przetwarzane.',
+    note: 'Strona opisuje planowany system; dane w schematach są wygenerowane.',
   },
   figure,
 }

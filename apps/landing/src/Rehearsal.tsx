@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
 import type { Copy } from './copy'
 import { PlatformDiagram } from './diagram/PlatformDiagram'
-import { GlassPair } from './figure/GlassRing'
 import { Arrow, Stats } from './ui'
 
 const AFTER_LOAD = 1500
 const FRAMES_PER_PIECE = 6
-const PIECES = 9
+const PIECES = 8
 
 /**
  * One of each kind of picture the page draws, each at the width it has on the
@@ -134,11 +133,6 @@ export function Rehearsal({ c }: { c: Copy }) {
               </span>
             </div>
           ))}
-        </div>
-      )}
-      {piece === 8 && (
-        <div className="cta-art rh-pair">
-          <GlassPair />
         </div>
       )}
     </div>

@@ -143,8 +143,6 @@ export const en: Copy = {
   lang: 'en',
   brand: { name: 'E-Transfer', wordmark: 'e-transfer' },
   utility: {
-    discover: { label: 'Discover E-Transfer', page: 'platform' },
-    help: { label: 'How to join the pilot?', page: 'contact' },
     langLabel: 'PL',
     langTitle: 'Wersja polska',
   },
@@ -379,7 +377,7 @@ export const en: Copy = {
         lede:
           'The E-Transfer gateway is meant to stand next to your PACS, take the study over DICOMweb, encrypt it on your premises and pass it on as fragments. The receiving provider gets the study in its own system, and you keep the archive and control of the grants.',
         cta: { label: 'See the platform', page: 'platform' },
-        art: 'pair',
+        art: 'bloom',
       },
       statement: {
         title: 'No software replaced, no new viewer, no central copy.',
@@ -500,7 +498,7 @@ export const en: Copy = {
         lede:
           'E-Transfer is meant to pass your imaging studies between providers without a disc in your bag and without repeated scans. Every access leaves a trace you are meant to see in your patient account.',
         cta: { label: 'See the proofs', page: 'platform', hash: '#live' },
-        art: 'pair',
+        art: 'bloom',
       },
       statement: {
         title: 'The data stays in the hospital, the control stays with you.',
@@ -611,7 +609,7 @@ export const en: Copy = {
         title: 'From discovery to a controlled pilot in about 6 to 10 months.',
         lede: 'A plan in four stages, with decision gates that have to be closed before any real data.',
         cta: { label: 'See the platform', page: 'platform' },
-        art: 'pair',
+        art: 'bloom',
       },
       statement: {
         title: 'The first verifiable result.',
@@ -666,7 +664,7 @@ export const en: Copy = {
         lede:
           'Contact details will be published with the pilot announcement. Until then, see the platform, the road to the pilot and what taking part requires of a provider.',
         cta: { label: 'See the roadmap', page: 'roadmap' },
-        art: 'pair',
+        art: 'bloom',
       },
       statement: {
         title: 'What to prepare before the conversation.',
@@ -708,7 +706,10 @@ export const en: Copy = {
     about:
       'E-Transfer is a planned layer for exchanging medical data in Poland. A study is encrypted at the source, split into fragments and spread across a network of nodes, while a private ledger confirms integrity and every grant. The project is in preparation; a pilot with hospitals is planned after the proof of concept.',
     contactTitle: 'Contact',
-    contactText: 'Contact details will be published with the pilot announcement.',
+    contactLink: { label: 'Write to us', page: 'contact' },
+    standardsTitle: 'Designed for the standards',
+    standards: ['DICOM and DICOMweb', 'HL7 FHIR', 'GDPR, art. 9 and 35', 'EHDS', 'P1 platform and IKP'],
+    productsTitle: 'Products',
     columns: [
       {
         title: 'Who it is for',
@@ -739,16 +740,9 @@ export const en: Copy = {
           { label: 'Contact', page: 'contact' },
         ],
       },
-      {
-        title: 'Language',
-        links: [
-          { label: 'English', page: 'home' },
-          { label: 'Wersja polska', page: 'home' },
-        ],
-      },
     ],
     legal: '© 2026 E-Transfer',
-    note: 'This page describes a planned system, not a service available today. All data in the diagram is generated; no patient data is processed.',
+    note: 'This page describes a planned system; the data in the diagrams is generated.',
   },
   figure,
 }
