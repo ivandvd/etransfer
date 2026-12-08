@@ -25,7 +25,7 @@ const template = (lang, page) => `<!doctype html>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>%TITLE%</title>
-    <noscript><style>[data-words] .word{opacity:1!important;filter:none!important;transform:none!important}</style></noscript>
+    <noscript><style>[data-words] .word,[data-step]{opacity:1!important;filter:none!important;transform:none!important}</style></noscript>
     <meta name="description" content="%DESCRIPTION%" />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#ffffff" />

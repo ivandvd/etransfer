@@ -83,16 +83,20 @@ export function SubPage({ c, page }: { c: Copy; page: SubPageKey }) {
       ) : null}
 
       {p.dark ? (
-        <section className="products" id="details" data-dark="">
+        <section className="products" id="details" data-dark="" data-stage="">
           <div className="wrap">
-            <div className="eyebrow reveal">{p.dark.label}</div>
-            <h2 className="reveal">{p.dark.title}</h2>
-            <div className="products-text reveal">
+            <div className="eyebrow" data-step="0">
+              {p.dark.label}
+            </div>
+            <h2 data-words="watch" data-step="120">
+              <Words text={p.dark.title} />
+            </h2>
+            <div className="products-text" data-step="240">
               <p>{p.dark.text}</p>
             </div>
-            <div className="cards reveal">
-              {p.dark.cards.map((card) => (
-                <div key={card.title} className="card">
+            <div className="cards">
+              {p.dark.cards.map((card, k) => (
+                <div key={card.title} className="card" data-step={400 + k * 110}>
                   <h3>{card.title}</h3>
                   <p>{card.text}</p>
                 </div>

@@ -1,11 +1,11 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { Copy } from '../copy'
 import { href } from '../routes'
 import { useRun } from '../engine/useRun'
 import { GlassPair } from '../figure/GlassRing'
 import { GlassFlower } from '../flower/GlassFlower'
 import { PlatformDiagram, usePlatformSection } from '../diagram/PlatformDiagram'
-import { Arrow, Chevron, CtaSection, FeaturesSection, LinkPill, LivePanel, Pill, Stats, Strip, TabIcon, Words, proofActions, proofActive } from '../ui'
+import { Arrow, Chevron, CtaSection, FeaturesSection, LinkPill, LivePanel, Marquee, Pill, Stats, Strip, TabIcon, Words, proofActions, proofActive } from '../ui'
 
 export function Home({ c }: { c: Copy }) {
   const h = c.home
@@ -70,13 +70,7 @@ export function Home({ c }: { c: Copy }) {
         <div className="wrap">
           <h3 className="eyebrow-strong">{h.standards.label}</h3>
         </div>
-        <div className="marquee" aria-hidden="true">
-          <div className="marquee-track">
-            {[...h.standards.items, ...h.standards.items].map((s, k) => (
-              <span key={k}>{s}</span>
-            ))}
-          </div>
-        </div>
+        <Marquee items={h.standards.items} />
         <ul className="sr-only">
           {h.standards.items.map((s) => (
             <li key={s}>{s}</li>
@@ -95,18 +89,22 @@ export function Home({ c }: { c: Copy }) {
 
       <Strip />
 
-      <section className="products" id="products" data-dark="">
+      <section className="products" id="products" data-dark="" data-stage="">
         <div className="wrap">
-          <div className="eyebrow reveal">{h.products.label}</div>
-          <h2 className="reveal">{h.products.title}</h2>
-          <div className="products-text reveal">
+          <div className="eyebrow" data-step="0">
+            {h.products.label}
+          </div>
+          <h2 data-words="watch" data-step="120">
+            <Words text={h.products.title} />
+          </h2>
+          <div className="products-text" data-step="240">
             {h.products.paragraphs.map((p) => (
               <p key={p}>{p}</p>
             ))}
           </div>
-          <div className="cards reveal">
-            {h.products.cards.map((card) => (
-              <div key={card.title} className="card">
+          <div className="cards">
+            {h.products.cards.map((card, k) => (
+              <div key={card.title} className="card" data-step={400 + k * 110}>
                 <h3>{card.title}</h3>
                 <p>{card.text}</p>
                 <Pill href={href(card.link, lang)} label={h.products.cta} variant="outline" arrow />
@@ -118,21 +116,27 @@ export function Home({ c }: { c: Copy }) {
 
       <Proofs c={c} />
 
-      <section className="roadmap" id="roadmap">
+      <section className="roadmap" id="roadmap" data-stage="">
         <div className="wrap">
-          <div className="eyebrow reveal">{h.roadmap.label}</div>
-          <h2 className="reveal">{h.roadmap.title}</h2>
-          <div className="features-row reveal">
-            {h.roadmap.phases.map((p) => (
-              <div key={p.name} className="feature">
+          <div className="eyebrow" data-step="0">
+            {h.roadmap.label}
+          </div>
+          <h2 data-words="watch" data-step="120">
+            <Words text={h.roadmap.title} />
+          </h2>
+          <div className="features-row">
+            {h.roadmap.phases.map((p, k) => (
+              <div key={p.name} className="feature" data-step={280 + k * 110}>
                 <span className="dur">{p.duration}</span>
                 <h3>{p.name}</h3>
                 <p>{p.text}</p>
               </div>
             ))}
           </div>
-          <p className="outcome reveal">{h.roadmap.outcome}</p>
-          <div className="platform-cta reveal">
+          <p className="outcome" data-step={280 + h.roadmap.phases.length * 110}>
+            {h.roadmap.outcome}
+          </p>
+          <div className="platform-cta" data-step={400 + h.roadmap.phases.length * 110}>
             <LinkPill link={h.roadmap.cta} lang={lang} variant="outline-dark" arrow />
           </div>
         </div>
@@ -143,20 +147,51 @@ export function Home({ c }: { c: Copy }) {
   )
 }
 
+const DARK_LINE = 0.8
+
+/**
+ * The audience tabs. The section is black while its top is still in the lower
+ * fifth of the viewport and turns white once it scrolls past that line, as the
+ * reference's does.
+ */
 function Audiences({ c }: { c: Copy }) {
   const a = c.home.audiences
   const [i, setI] = useState(0)
+  const [dark, setDark] = useState(false)
+  const ref = useRef<HTMLElement>(null)
   const t = a.tabs[i]
+  useEffect(() => {
+    const el = ref.current
+    if (!el || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let raf = 0
+    const check = () => {
+      raf = 0
+      setDark(el.getBoundingClientRect().top > window.innerHeight * DARK_LINE)
+    }
+    const ask = () => {
+      if (!raf) raf = requestAnimationFrame(check)
+    }
+    check()
+    window.addEventListener('scroll', ask, { passive: true })
+    window.addEventListener('resize', ask)
+    return () => {
+      window.removeEventListener('scroll', ask)
+      window.removeEventListener('resize', ask)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
   return (
-    <section className="audiences" id="audiences">
+    <section className={`audiences${dark ? ' is-dark' : ''}`} id="audiences" ref={ref}>
       <div className="wrap audiences-grid">
-        <div className="reveal">
+        <div>
           <div className="eyebrow">{a.label}</div>
-          <h2>{a.title}</h2>
+          <h2 data-words="watch">
+            <Words text={a.title} />
+          </h2>
           <p className="lede-strong">{a.lede}</p>
           <p className="muted">{a.body}</p>
         </div>
-        <div className="reveal">
+        <div>
           <div className="tabs" role="tablist">
             {a.tabs.map((tab, k) => (
               <button key={tab.name} type="button" role="tab" aria-selected={k === i} className={k === i ? 'is-active' : ''} onClick={() => setI(k)}>
@@ -185,10 +220,12 @@ function Proofs({ c }: { c: Copy }) {
     document.getElementById('live')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
   return (
-    <section className="proofs" id="proofs">
+    <section className="proofs" id="proofs" data-stage="">
       <div className="wrap">
-        <h2 className="reveal">{p.title}</h2>
-        <div className="tabrow reveal">
+        <h2 data-words="watch" data-step="0">
+          <Words text={p.title} />
+        </h2>
+        <div className="tabrow" data-step="120">
           <div className="tabrow-tabs">
             {p.tabs.map((t, k) => (
               <a key={t.label} className={k === 0 ? 'is-active' : ''} href={href(t, c.lang)}>
@@ -201,17 +238,19 @@ function Proofs({ c }: { c: Copy }) {
             <Chevron />
           </a>
         </div>
-        <div className="proof-cards reveal">
+        <div className="proof-cards">
           {p.cards.map((card, k) => (
-            <button key={card.key} type="button" className={`proof-card proof-card-${k}`} onClick={() => fire(card.key)}>
-              <span className="proof-card-text">
-                <b>{card.title}</b>
-                <span>{card.text}</span>
-              </span>
-              <span className="round">
-                <Arrow />
-              </span>
-            </button>
+            <div key={card.key} className="proof-item" data-step={280 + k * 110}>
+              <button type="button" className={`proof-card proof-card-${k}`} onClick={() => fire(card.key)}>
+                <span className="proof-card-text">
+                  <b>{card.title}</b>
+                  <span>{card.text}</span>
+                </span>
+                <span className="round">
+                  <Arrow />
+                </span>
+              </button>
+            </div>
           ))}
         </div>
         <LivePanel c={c} run={run} title={p.live.title} note={p.live.note} />

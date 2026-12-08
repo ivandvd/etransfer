@@ -30,26 +30,85 @@ export function useReveal() {
 }
 
 /**
- * Headings marked data-words="armed" are prerendered with their words hidden;
- * once the page runs, the words come in one after another (see .word in the
- * stylesheet). Reduced motion shows them at once.
+ * A section marked data-stage brings its data-step children in one after
+ * another once its top passes a line 45% up from the bottom of the viewport
+ * (the attribute's value sets another percentage). Each child's data-step is
+ * its delay in milliseconds; headings marked data-words="stage" inside it
+ * start their word reveal at the same moment. Reduced motion shows all at once.
+ */
+export function useStaged() {
+  useEffect(() => {
+    const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-stage]'))
+    if (!sections.length) return
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timers: number[] = []
+    const observers: IntersectionObserver[] = []
+    for (const section of sections) {
+      const steps = Array.from(section.querySelectorAll<HTMLElement>('[data-step]'))
+      const headings = Array.from(section.querySelectorAll<HTMLElement>('[data-words="stage"]'))
+      if (reduce) {
+        steps.forEach((el) => el.setAttribute('data-in', ''))
+        headings.forEach((h) => h.setAttribute('data-words', 'in'))
+        continue
+      }
+      const line = Number(section.dataset.stage) || 45
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return
+          io.disconnect()
+          headings.forEach((h) => h.setAttribute('data-words', 'in'))
+          for (const el of steps) {
+            timers.push(window.setTimeout(() => el.setAttribute('data-in', ''), Number(el.dataset.step) || 0))
+          }
+        },
+        { rootMargin: `0px 0px -${line}% 0px` },
+      )
+      io.observe(section)
+      observers.push(io)
+    }
+    return () => {
+      observers.forEach((io) => io.disconnect())
+      timers.forEach((t) => clearTimeout(t))
+    }
+  }, [])
+}
+
+/**
+ * Headings marked data-words are prerendered with their words hidden and come
+ * in word by word (see .word in the stylesheet): "armed" ones as soon as the
+ * page runs, "watch" ones once they reach the lower third of the viewport,
+ * "stage" and "wait" ones when their section says so. Reduced motion shows
+ * them at once.
  */
 export function useWordReveal() {
   useEffect(() => {
-    const roots = Array.from(document.querySelectorAll<HTMLElement>('[data-words="armed"]'))
-    if (!roots.length) return
-    const show = () => roots.forEach((r) => r.setAttribute('data-words', 'in'))
+    const show = (el: Element) => el.setAttribute('data-words', 'in')
+    const armed = Array.from(document.querySelectorAll('[data-words="armed"]'))
+    const watched = Array.from(document.querySelectorAll('[data-words="watch"]'))
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      show()
+      armed.forEach(show)
+      watched.forEach(show)
       return
     }
     let inner = 0
     const outer = requestAnimationFrame(() => {
-      inner = requestAnimationFrame(show)
+      inner = requestAnimationFrame(() => armed.forEach(show))
     })
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue
+          show(e.target)
+          io.unobserve(e.target)
+        }
+      },
+      { rootMargin: '0px 0px -30% 0px' },
+    )
+    watched.forEach((el) => io.observe(el))
     return () => {
       cancelAnimationFrame(outer)
       cancelAnimationFrame(inner)
+      io.disconnect()
     }
   }, [])
 }
@@ -459,25 +518,105 @@ export function Footer({ c, page }: { c: Copy; page: PageKey }) {
 
 /* ---------- sections shared by pages ---------- */
 
+/** The holographic strip drifts while on screen and holds still off screen. */
 export function Strip() {
+  const ref = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => el.toggleAttribute('data-offscreen', !e.isIntersecting))
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
   return (
-    <div className="strip" aria-hidden="true">
+    <div className="strip" aria-hidden="true" ref={ref}>
       <img src="/holo-strip.webp" alt="" loading="lazy" decoding="async" />
+    </div>
+  )
+}
+
+const MARQUEE_SPEED = 25 // px per second; the reverse row runs 1.3 times faster
+const MARQUEE_ROWS = 2
+
+/**
+ * Rows of items sliding in alternate directions, as the reference's logo rows
+ * do. Row r holds every item whose index is r modulo the row count, repeated
+ * until the row covers the viewport and then doubled, so the animation loops
+ * by sliding half the strip. The rows pause on hover and while off screen.
+ */
+export function Marquee({ items }: { items: string[] }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [reps, setReps] = useState(2)
+  useEffect(() => {
+    const root = ref.current
+    if (!root) return
+    const fit = () => {
+      const strips = Array.from(root.querySelectorAll<HTMLElement>('.marquee-strip'))
+      let need = 1
+      for (const strip of strips) {
+        const set = strip.querySelector<HTMLElement>('.marquee-set')
+        if (set) need = Math.max(need, Math.ceil(root.offsetWidth / Math.max(1, set.offsetWidth)))
+      }
+      strips.forEach((strip, r) => {
+        const set = strip.querySelector<HTMLElement>('.marquee-set')
+        const speed = r % 2 ? MARQUEE_SPEED * 1.3 : MARQUEE_SPEED
+        strip.style.setProperty('--dur', `${(((set?.offsetWidth ?? 0) * need) / speed).toFixed(2)}s`)
+      })
+      setReps(need)
+    }
+    let live = true
+    fit()
+    // the web font arrives after the first measure
+    document.fonts.ready.then(() => {
+      if (live) fit()
+    })
+    const ro = new ResizeObserver(fit)
+    ro.observe(root)
+    const io = new IntersectionObserver(([e]) => root.toggleAttribute('data-paused', !e.isIntersecting))
+    io.observe(root)
+    return () => {
+      live = false
+      ro.disconnect()
+      io.disconnect()
+    }
+  }, [])
+  const rows = Array.from({ length: MARQUEE_ROWS }, (_, r) => items.filter((_, i) => i % MARQUEE_ROWS === r))
+  return (
+    <div className="marquee" aria-hidden="true" ref={ref}>
+      {rows.map((own, r) => (
+        <div key={r} className="marquee-row" data-reverse={r % 2 ? '' : undefined}>
+          <div className="marquee-strip">
+            {[0, 1].map((half) => (
+              <div key={half} className="marquee-half">
+                {Array.from({ length: reps }, (_, k) => (
+                  <div key={k} className="marquee-set">
+                    {own.map((s) => (
+                      <span key={s}>{s}</span>
+                    ))}
+                  </div>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   )
 }
 
 export function FeaturesSection({ id, title, lede, items }: { id?: string; title: string; lede: string; items: Feature[] }) {
   return (
-    <section className="features" id={id}>
+    <section className="features" id={id} data-stage="">
       <div className="wrap">
-        <div className="features-head reveal">
-          <h2>{title}</h2>
-          <p>{lede}</p>
+        <div className="features-head">
+          <h2 data-words="watch" data-step="0">
+            <Words text={title} />
+          </h2>
+          <p data-step="120">{lede}</p>
         </div>
-        <div className="features-row reveal">
-          {items.map((f) => (
-            <div key={f.title} className="feature">
+        <div className="features-row">
+          {items.map((f, i) => (
+            <div key={f.title} className="feature" data-step={280 + i * 110}>
               <FeatureGlyph kind={f.icon} />
               <h3>{f.title}</h3>
               <p>{f.text}</p>
@@ -540,13 +679,17 @@ export function WhoTableSection({ t }: { t: WhoTable }) {
 
 export function StandardsSection({ s }: { s: StandardsList }) {
   return (
-    <section className="pstd" id="standards">
+    <section className="pstd" id="standards" data-stage="">
       <div className="wrap">
-        <h2 className="reveal">{s.title}</h2>
-        <p className="lede reveal">{s.lede}</p>
-        <div className="std-groups reveal">
-          {s.groups.map((g) => (
-            <div key={g.heading} className="std">
+        <h2 data-words="watch" data-step="0">
+          <Words text={s.title} />
+        </h2>
+        <p className="lede" data-step="120">
+          {s.lede}
+        </p>
+        <div className="std-groups">
+          {s.groups.map((g, i) => (
+            <div key={g.heading} className="std" data-step={280 + i * 110}>
               <h3>{g.heading}</h3>
               <dl>
                 {g.items.map((it) => (
@@ -584,14 +727,20 @@ export function FaqSection({ title, items }: { title: string; items: Faq[] }) {
 
 export function CtaSection({ title, lede, button, lang, art }: { title: string; lede: string; button: PageLink; lang: Lang; art: ReactNode }) {
   return (
-    <section className="cta">
+    <section className="cta" data-stage="15">
       <div className="wrap cta-grid">
-        <div className="reveal">
-          <h2>{title}</h2>
-          <p>{lede}</p>
-          <LinkPill link={button} lang={lang} />
+        <div>
+          <h2 data-words="stage" data-step="0">
+            <Words text={title} />
+          </h2>
+          <p data-step="100">{lede}</p>
+          <div className="cta-action" data-step="180">
+            <LinkPill link={button} lang={lang} />
+          </div>
         </div>
-        <div className="cta-art">{art}</div>
+        <div className="cta-art" data-step="60">
+          {art}
+        </div>
       </div>
     </section>
   )
