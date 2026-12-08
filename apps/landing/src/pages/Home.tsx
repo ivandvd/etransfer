@@ -2,7 +2,6 @@ import { useRef, useState } from 'react'
 import type { Copy } from '../copy'
 import { href } from '../routes'
 import { useRun } from '../engine/useRun'
-import { BandFlow } from '../scene/BandFlow'
 import { GlassPair } from '../figure/GlassRing'
 import { GlassFlower } from '../flower/GlassFlower'
 import { PlatformDiagram, usePlatformSection } from '../diagram/PlatformDiagram'
@@ -86,8 +85,8 @@ export function Home({ c }: { c: Copy }) {
       </section>
 
       <section className="band" aria-hidden="true">
-        <div className="band-film">
-          <BandFlow />
+        <div className="band-photo">
+          <img src="/band-photo.jpg" alt="" loading="lazy" decoding="async" />
         </div>
         <div className="band-stripes" />
       </section>

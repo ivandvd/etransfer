@@ -460,7 +460,11 @@ export function Footer({ c, page }: { c: Copy; page: PageKey }) {
 /* ---------- sections shared by pages ---------- */
 
 export function Strip() {
-  return <div className="strip" aria-hidden="true" />
+  return (
+    <div className="strip" aria-hidden="true">
+      <img src="/holo-strip.webp" alt="" loading="lazy" decoding="async" />
+    </div>
+  )
 }
 
 export function FeaturesSection({ id, title, lede, items }: { id?: string; title: string; lede: string; items: Feature[] }) {

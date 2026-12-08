@@ -54,6 +54,7 @@
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
+    overflow-x: clip;
   }
   body {
     margin: 0;
@@ -82,7 +83,7 @@
 }
 
 @layer components {
-  .wrap { max-width: 1329px; margin: 0 auto; padding: 0 50px; }
+  .wrap { max-width: 1429px; margin: 0 auto; padding: 0 50px; }
   .eyebrow { font-size: 16px; color: inherit; margin-bottom: 18px; }
   .eyebrow-strong { font-size: 24px; font-weight: 600; color: #000; }
   .muted { color: var(--color-text); }
@@ -162,11 +163,12 @@
   .burger span { display: block; width: 22px; height: 2px; background: currentColor; transition: transform 0.3s var(--ease-out), opacity 0.3s; }
 
   /* ---------- hero ---------- */
-  .hero { padding: 96px 0 72px; overflow: hidden; }
-  .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; align-items: center; gap: 40px; }
+  /* the hero takes its height from the copy; the object hangs over the next section as on the reference */
+  .hero { position: relative; padding: 96px 0 30px; min-height: 610px; overflow: visible; }
+  .hero-grid { display: grid; grid-template-columns: 1.05fr 1fr; align-items: start; gap: 40px; }
   .hero h1 { font-size: 64px; line-height: 1.2; letter-spacing: 0.02em; max-width: 11em; }
   .hero-copy p { margin: 32px 0 44px; max-width: 480px; font-size: 16.7px; line-height: 1.5; color: var(--color-text); }
-  .hero-art { display: flex; justify-content: center; }
+  .hero-art { display: flex; justify-content: center; align-items: flex-start; height: 0; }
 
   /* the glass ring */
   .bloom { width: 600px; max-width: 100%; aspect-ratio: 1 / 1; perspective: 1600px; }
@@ -194,7 +196,7 @@
   @keyframes ring-bob { from { transform: translateY(-10px); } to { transform: translateY(10px); } }
 
   /* ---------- intro + stats ---------- */
-  .intro { padding: 40px 0 120px; }
+  .intro { padding: 20px 0 120px; }
   .intro h2 { font-size: 32px; line-height: 1.25; letter-spacing: -0.015em; max-width: 24em; color: #101828; }
   .stats { --stat-gradient: linear-gradient(90deg, #0a9b9c 0%, #2a7de0 55%, #475ff2 100%); display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 64px; }
   .stat { position: relative; padding-top: 24px; }
@@ -249,15 +251,9 @@
   .controls-status.bad { color: #ff6b7a; }
 
   /* ---------- holographic strip ---------- */
-  .strip {
-    height: 40px;
-    background:
-      repeating-linear-gradient(104deg, rgb(255 255 255 / 0) 0 22px, rgb(255 255 255 / 0.32) 22px 25px, rgb(0 0 0 / 0.28) 31px 36px, rgb(255 255 255 / 0) 36px 58px),
-      linear-gradient(100deg, #0a0a0a 0%, #14e7e8 10%, #f3ff8f 20%, #7c8cef 32%, #0b0b0b 42%, #2de2ed 54%, #c6ffde 62%, #475ff2 74%, #0b0b0b 84%, #6dfbfc 94%, #0a0a0a 100%);
-    background-size: 100% 100%, 220% 100%;
-    animation: strip-drift 26s linear infinite;
-  }
-  @keyframes strip-drift { from { background-position: 0 0, 0% 0; } to { background-position: 0 0, 220% 0; } }
+  .strip { height: clamp(34px, 3.125vw, 60px); overflow: hidden; background: #000; line-height: 0; }
+  .strip img { display: block; width: 130%; max-width: none; height: 100%; margin-left: -15%; object-fit: cover; will-change: transform; animation: strip-drift 9s ease-in-out infinite alternate; }
+  @keyframes strip-drift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
 
   /* ---------- audiences ---------- */
   .audiences { padding: 120px 0; }
@@ -294,9 +290,10 @@
   @keyframes marquee { to { transform: translateX(-50%); } }
 
   /* ---------- film band ---------- */
-  .band { display: grid; grid-template-columns: 2.4fr 1fr; height: 320px; background: #06101c; }
-  .band-film { position: relative; min-width: 0; }
-  .band-film svg, .art-film svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .band { display: grid; grid-template-columns: 70.9fr 29.1fr; aspect-ratio: 1995 / 600; background: #06101c; }
+  .band-photo { position: relative; min-width: 0; overflow: hidden; }
+  .band-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+  .art-film svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .bf-cube { transform-box: fill-box; animation: bf-flow 12s linear infinite; }
   .bf-settled { transform-box: fill-box; transform-origin: center; animation: bf-settle 4.8s ease-in-out infinite; }
   @keyframes bf-flow {
@@ -309,11 +306,7 @@
     0%, 100% { opacity: 0.78; }
     50% { opacity: 1; }
   }
-  .band-stripes {
-    background: repeating-linear-gradient(90deg, #0b1b3a 0 12px, #14e7e8 12px 20px, #1b3fd6 20px 34px, #061232 34px 44px, #2de2ed 44px 50px);
-    background-size: 200px 100%;
-    animation: stripes-drift 18s linear infinite;
-  }
+  .band-stripes { background: #06101c url(/holo-bars.webp) center / cover no-repeat; }
   @keyframes stripes-drift { to { background-position: 200px 0; } }
 
   /* ---------- features / roadmap ---------- */
@@ -511,8 +504,9 @@
     .header.is-open .burger span:nth-child(2) { opacity: 0; }
     .header.is-open .burger span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
     .hero { padding: 24px 0 64px; }
+    .hero { min-height: 0; padding: 24px 0 64px; }
     .hero-grid { grid-template-columns: 1fr; gap: 8px; }
-    .hero-art { order: -1; }
+    .hero-art { order: -1; height: auto; }
     .bloom { width: 86vw; max-width: 420px; }
     .hero h1 { font-size: 44px; line-height: 1.12; }
     .hero-copy .pill { width: 100%; justify-content: center; }
@@ -528,7 +522,7 @@
     .tabs button { font-size: 11px; padding-bottom: 12px; }
     .tabs button svg { width: 26px; height: 26px; }
     .panel h3 { font-size: 30px; }
-    .band { grid-template-columns: 1fr; height: 240px; }
+    .band { grid-template-columns: 1fr; aspect-ratio: auto; height: 240px; }
     .band-stripes { display: none; }
     .features { padding: 80px 0; }
     .features-head h2, .roadmap h2 { font-size: 36px; }
@@ -576,8 +570,11 @@
   /* the glass flower: the canvas is larger than its box so the lenses can swing past the edge */
   .flower { position: relative; width: 100%; max-width: 649px; aspect-ratio: 1 / 1; opacity: 0; transition: opacity 0.6s ease; }
   .flower.is-ready { opacity: 1; }
-  .flower-canvas { position: absolute; inset: -19%; width: 138%; height: 138%; display: block; }
-  .hero .flower { top: 40px; }
+  .flower-canvas { position: absolute; inset: -13.5%; width: 127%; height: 127%; display: block; }
+  .hero .flower { top: 13px; }
+  @media (min-width: 1700px) {
+    .flower-canvas { inset: -17.5%; width: 135%; height: 135%; }
+  }
 
   /* ---------- isometric platform diagram ---------- */
 

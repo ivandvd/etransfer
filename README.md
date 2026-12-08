@@ -25,6 +25,11 @@ npm run typecheck
 - Copy is written in Polish first, in the vocabulary of the client's product description, and translated to English after.
 - One easing curve, calm motion, no glow, nothing cut off at a section edge, hairline grid.
 
+## Images
+
+- `apps/landing/public/band-photo.jpg` is an Unsplash photo (clinicians reviewing scans), used under the Unsplash License, which allows commercial use without attribution. Replace it with the client's own photo when one exists.
+- `apps/landing/public/holo-strip.webp` and `holo-bars.webp` are drawn by `apps/landing/scripts/holo.py`: our own holographic textures, not copied from anywhere.
+
 ## Where things are
 
 - `apps/landing/src/copy` – both language decks; `types.ts` is the contract, so a missing string fails the type-check.
