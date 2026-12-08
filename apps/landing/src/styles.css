@@ -261,6 +261,25 @@
   @keyframes strip-drift { from { transform: translateX(-4%); } to { transform: translateX(4%); } }
   .strip[data-offscreen] img { animation-play-state: paused; }
 
+  /* ---------- the rehearsal: one of each kind of picture at its page width, drawn unseen after load ---------- */
+  .rehearsal { position: fixed; inset: 0; z-index: 5; overflow: hidden; opacity: 0.012; pointer-events: none; background: #fff; }
+  .rehearsal > * { position: absolute; left: 16px; top: 16px; margin: 0; }
+  .rh-diagram { width: min(calc(100vw - 32px), 710px); }
+  .rh-diagram .pd-svg { width: 100%; height: auto; }
+  .rh-diagram-mid .pd-svg #graphic > g { opacity: 0.5; transform: translateY(6px); }
+  .rh-live { width: min(calc(100vw - 32px), 1329px); height: auto; }
+  .rh-words { width: min(calc(100vw - 32px), 700px); font-size: 52px; line-height: 1.12; }
+  .rh-stats { width: min(calc(100vw - 32px), 1329px); }
+  .rh-stats .stats { margin-top: 0; }
+  .rehearsal .stat-value, .rehearsal .feature h3, .rehearsal .card h3 { background-size: 100% 100%, 100% 100%; }
+  .rh-feature { width: min(calc(100vw - 32px), 314px); }
+  .rehearsal .feature::after { transform: scaleX(1); }
+  .rh-card { width: min(calc(100vw - 32px), 427px); }
+  .rehearsal .card::before { clip-path: inset(0); }
+  .rh-proofs { width: min(calc(100vw - 32px), 427px); height: 360px; }
+  .rh-proofs .proof-card { position: absolute; left: 0; top: 0; width: 100%; }
+  .rh-pair { width: min(calc(100vw - 32px), 640px); }
+
   /* ---------- audiences ---------- */
   .audiences { padding: 120px 0; transition: background-color 0.4s ease; }
   .audiences h2, .audiences h3, .audiences p, .audiences .eyebrow { transition: color 0.4s ease; }
