@@ -10,3 +10,4 @@ apps/landing/public/concepts/
 films/
 
 .vercel
+.env*
