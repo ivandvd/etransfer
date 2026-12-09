@@ -667,6 +667,8 @@
   .live-cap p { margin-top: 6px; font-size: 15px; line-height: 1.5; color: #b4bcc8; max-width: 62ch; }
   .live-cap-rail { grid-column: 1 / -1; display: flex; gap: 6px; margin-top: 8px; }
   .xfade { position: relative; }
+  /* the caption keeps one height whatever it says, so the scene below never shifts */
+  .live-cap > .xfade:nth-child(2) { min-height: 128px; }
   .xfade-in { animation: cap-in 0.4s var(--ease-out) both; }
   .xfade-out { position: absolute; inset: 0; animation: cap-out 0.3s ease both; pointer-events: none; }
   @keyframes cap-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
@@ -792,6 +794,7 @@
   }
   @media (max-width: 960px) {
     .live-row { grid-template-columns: 1fr; gap: 24px; }
+    .live-cap > .xfade:nth-child(2) { min-height: 190px; }
     .live-scene { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -16px; padding: 0 16px; }
     .live-scene .ls { min-width: 720px; }
     .platform-grid { grid-template-columns: 1fr; gap: 40px; }
