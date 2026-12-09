@@ -105,7 +105,7 @@ function GlassPlate({ p, dim, alarm, onClick }: { p: Plate; dim?: boolean; alarm
         <path d={s.right} fill="url(#ls-side)" />
         <path d={diamond(p.cx, p.cy, p.w, 6)} fill="url(#ls-top)" fillOpacity=".5" stroke="url(#ls-stroke)" strokeWidth=".66" />
       </g>
-      {alarm ? <path d={diamond(p.cx, p.cy, p.w, 6)} fill="none" stroke="#ff6b7a" strokeWidth="1.2" /> : null}
+      <path d={diamond(p.cx, p.cy, p.w, 6)} fill="none" stroke="#ff6b7a" strokeWidth="1.2" className={`ls-fade${alarm ? ' is-on' : ''}`} />
     </g>
   )
 }
@@ -113,7 +113,7 @@ function GlassPlate({ p, dim, alarm, onClick }: { p: Plate; dim?: boolean; alarm
 function Badge({ at, r, on, alarm, children }: { at: Pt; r: number; on: boolean; alarm?: boolean; children?: React.ReactNode }) {
   return (
     <g className={`ls-fade${on ? ' is-on' : ''}`}>
-      <circle cx={at[0]} cy={at[1]} r={r} fill="url(#ls-top)" fillOpacity=".5" stroke={alarm ? '#ff6b7a' : 'url(#ls-stroke)'} strokeWidth={alarm ? 1.2 : 0.66} filter="url(#ls-plate-shadow)" />
+      <circle cx={at[0]} cy={at[1]} r={r} fill="url(#ls-top)" fillOpacity=".5" stroke={alarm ? '#ff6b7a' : 'url(#ls-stroke)'} strokeWidth={alarm ? 1.2 : 0.66} filter="url(#ls-plate-shadow)" className="ls-stroke" />
       {children}
     </g>
   )
@@ -132,7 +132,7 @@ function KeyGlyph({ at }: { at: Pt }) {
 function LockGlyph({ at, open }: { at: Pt; open: boolean }) {
   const [x, y] = at
   return (
-    <g fill="none" stroke={open ? '#fff' : '#ff6b7a'} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+    <g fill="none" stroke={open ? '#fff' : '#ff6b7a'} strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" className="ls-stroke">
       <rect x={x - 7} y={y - 2} width="14" height="10" rx="2" />
       <path d={open ? `M${x - 4} ${y - 2}v-4a4 4 0 0 1 8 0v1` : `M${x - 4} ${y - 2}v-3a4 4 0 0 1 8 0v3`} />
     </g>
@@ -271,7 +271,7 @@ export function LiveScene({ run, copy, interactive }: Props) {
         <GlassPlate p={A} dim={aOffline} />
         <text x={A.cx - A.w} y={A.cy - 104} className="ls-label">{copy.hospitalA}</text>
         <text x={A.cx - A.w} y={A.cy - 86} className="ls-sub">{copy.sourceSub}</text>
-        <Lines x={A.cx - A.w} y={A.cy + 92} text={statusA} className={`ls-status${aOffline ? ' is-bad' : ''}`} />
+        <Lines key={statusA} x={A.cx - A.w} y={A.cy + 92} text={statusA} className={`ls-status ls-in${aOffline ? ' is-bad' : ''}`} />
         {Array.from({ length: INSTANCES }, (_, i) => (
           <Cube key={i} at={studySlot(A, i)} look={studyLook} opacity={!at('source') ? 0 : at('place') ? 0.32 : 1} delay={at('source') && !at('encrypt') ? i * 50 : 0} />
         ))}
@@ -301,7 +301,7 @@ export function LiveScene({ run, copy, interactive }: Props) {
         {NODES.map((p, n) => (
           <g key={n}>
             <GlassPlate p={p} dim={deadSet.has(n)} alarm={deadSet.has(n)} onClick={interactive ? () => run.toggleNode(n) : undefined} />
-            <text x={p.cx} y={p.cy + p.t + 44} className={`ls-sub${deadSet.has(n) ? ' is-bad' : ''}`} textAnchor="middle">
+            <text key={deadSet.has(n) ? 'off' : 'on'} x={p.cx} y={p.cy + p.t + 44} className={`ls-sub ls-in${deadSet.has(n) ? ' is-bad' : ''}`} textAnchor="middle">
               {deadSet.has(n) ? copy.off : n + 1}
             </text>
           </g>
@@ -326,7 +326,7 @@ export function LiveScene({ run, copy, interactive }: Props) {
         )}
         {rejected.map((r) => {
           const s = nodeSlot(NODES[r.node], Math.max(0, placement.nodeBlobs[r.node].indexOf(r.blob)))
-          return <path key={`${r.blob}:${r.node}`} d={ring(s[0], s[1] - 2, 9)} fill="none" stroke="#ff6b7a" strokeWidth="1" />
+          return <path key={`${r.blob}:${r.node}`} d={ring(s[0], s[1] - 2, 9)} fill="none" stroke="#ff6b7a" strokeWidth="1" className="ls-in" />
         })}
       </g>
 
@@ -338,7 +338,7 @@ export function LiveScene({ run, copy, interactive }: Props) {
           const x = LEDGER_X0 + k * LEDGER_STEP
           const f = cubeFaces({ x, y: LEDGER_Y, w: 12, s: 9 })
           return (
-            <g key={e.hash} className="ls-fade is-on">
+            <g key={e.hash} className="ls-in">
               {k > 0 ? <path d={`M${x - LEDGER_STEP + 12} ${LEDGER_Y}H${x - 12}`} stroke="#8b9bfd" strokeWidth=".8" /> : null}
               <path d={f.left} fill="url(#ls-cube-l)" />
               <path d={f.right} fill="url(#ls-cube-r)" />
@@ -347,8 +347,8 @@ export function LiveScene({ run, copy, interactive }: Props) {
             </g>
           )
         })}
-        {run.lastRepair === 'blocked' ? <text x={LEDGER_X0 - 48} y={LEDGER_Y + 62} className="ls-sub is-bad">{copy.repairBlocked}</text> : null}
-        {run.lastRepair === 'nothing' ? <text x={LEDGER_X0 - 48} y={LEDGER_Y + 62} className="ls-sub">{copy.nothingToRepair}</text> : null}
+        {run.lastRepair === 'blocked' ? <text x={LEDGER_X0 - 48} y={LEDGER_Y + 62} className="ls-sub is-bad ls-in">{copy.repairBlocked}</text> : null}
+        {run.lastRepair === 'nothing' ? <text x={LEDGER_X0 - 48} y={LEDGER_Y + 62} className="ls-sub ls-in">{copy.nothingToRepair}</text> : null}
       </g>
 
       {/* the capsule, on the way to hospital B */}
@@ -368,7 +368,7 @@ export function LiveScene({ run, copy, interactive }: Props) {
         <text x={B.cx - B.w} y={B.cy - 86} className="ls-sub">{copy.recipientSub}</text>
         {Array.from({ length: INSTANCES }, (_, i) => {
           const s = studySlot(B, i)
-          return <path key={i} d={poly([[s[0], s[1] - CUBE / 2], [s[0] + CUBE, s[1]], [s[0], s[1] + CUBE / 2], [s[0] - CUBE, s[1]]])} fill="none" stroke={missing.has(i) ? '#ff6b7a' : '#ffffff'} strokeOpacity={missing.has(i) ? 0.9 : 0.28} strokeWidth=".7" strokeDasharray="2 2" />
+          return <path key={i} d={poly([[s[0], s[1] - CUBE / 2], [s[0] + CUBE, s[1]], [s[0], s[1] + CUBE / 2], [s[0] - CUBE, s[1]]])} fill="none" stroke={missing.has(i) ? '#ff6b7a' : '#ffffff'} strokeOpacity={missing.has(i) ? 0.9 : 0.28} strokeWidth=".7" strokeDasharray="2 2"  className="ls-stroke" />
         })}
         {Array.from({ length: INSTANCES }, (_, i) => {
           const node = served ? served[i] : placement.holders[i][0]
@@ -376,8 +376,8 @@ export function LiveScene({ run, copy, interactive }: Props) {
           const show = fetched && !revoked
           return <Cube key={i} at={show ? studySlot(B, i) : fromPos} look={at('open') ? 'open' : 'cipher'} opacity={show ? 1 : 0} delay={show ? i * 55 : 0} />
         })}
-        <Lines x={B.cx - B.w} y={B.cy + 92} text={statusB} className={`ls-status${statusBClass ? ' is-' + statusBClass : ''}`} />
-        {rejectedNote ? <Lines x={B.cx - B.w} y={B.cy + 128} text={rejectedNote} className="ls-sub is-bad" /> : null}
+        <Lines key={statusB} x={B.cx - B.w} y={B.cy + 92} text={statusB} className={`ls-status ls-in${statusBClass ? ' is-' + statusBClass : ''}`} />
+        {rejectedNote ? <Lines key={rejectedNote} x={B.cx - B.w} y={B.cy + 128} text={rejectedNote} className="ls-sub is-bad ls-in" /> : null}
       </g>
     </svg>
   )

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { Copy, Faq, Feature, FeatureIcon, Mark as MarkKind, PageLink, ProofKey, StandardsList, Stat, WhoTable } from './copy'
 import { href, type PageKey } from './routes'
 import type { Lang } from './i18n'
@@ -132,44 +132,63 @@ export function Words({ text }: { text: string }) {
   )
 }
 
-const COUNT_DURATION = 1300
 const STAT_STAGGER = 150
-const NUMBER = /\d[\d,]*(?:\.\d+)?/g
+const ROLL_DURATION = 1200
+const ROLL_DIGIT_STAGGER = 70
 
-/** Counts every number in the element's text up from zero, keeping the rest of the text. */
-function countUp(el: HTMLElement) {
+/**
+ * Turns every digit of the element's text into a column of figures that rolls
+ * down to the digit, like a counter wheel, and keeps the rest of the text.
+ * Each column starts a full turn above its figure, so every digit moves, and
+ * the columns set off a little apart. Once they have settled the plain text
+ * comes back, so the hover gradient paints the figures as before.
+ */
+function roll(el: HTMLElement) {
   if (el.children.length) return
-  const original = el.textContent || ''
-  const parts: { start: number; text: string; value: number; decimals: number }[] = []
-  NUMBER.lastIndex = 0
-  let match: RegExpExecArray | null
-  while ((match = NUMBER.exec(original))) {
-    const text = match[0]
-    parts.push({ start: match.index, text, value: parseFloat(text.replace(/,/g, '')), decimals: text.includes('.') ? text.split('.')[1].length : 0 })
-  }
-  if (!parts.length) return
-  let start: number | null = null
-  const frame = (now: number) => {
-    if (start === null) start = now
-    const t = Math.min(1, (now - start) / COUNT_DURATION)
-    const eased = 1 - Math.pow(1 - t, 3)
-    let out = ''
-    let cursor = 0
-    for (const part of parts) {
-      out += original.slice(cursor, part.start) + (part.value * eased).toFixed(part.decimals)
-      cursor = part.start + part.text.length
+  const text = el.textContent || ''
+  if (!/\d/.test(text)) return
+  el.setAttribute('aria-label', text)
+  el.textContent = ''
+  const cols: HTMLElement[] = []
+  for (const ch of text) {
+    if (!/\d/.test(ch)) {
+      el.appendChild(document.createTextNode(ch))
+      continue
     }
-    el.textContent = out + original.slice(cursor)
-    if (t < 1) requestAnimationFrame(frame)
-    else el.textContent = original
+    const box = document.createElement('span')
+    box.className = 'roll'
+    box.setAttribute('aria-hidden', 'true')
+    const col = document.createElement('span')
+    col.className = 'roll-col'
+    const digit = Number(ch)
+    for (let k = 0; k <= 10 + digit; k++) {
+      const figure = document.createElement('span')
+      figure.textContent = String(k % 10)
+      col.appendChild(figure)
+    }
+    col.style.setProperty('--rows', String(10 + digit))
+    box.appendChild(col)
+    el.appendChild(box)
+    cols.push(col)
   }
-  requestAnimationFrame(frame)
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      cols.forEach((col, i) => {
+        col.style.transitionDelay = `${i * ROLL_DIGIT_STAGGER}ms`
+        col.classList.add('is-set')
+      })
+    })
+  })
+  window.setTimeout(() => {
+    el.textContent = text
+    el.removeAttribute('aria-label')
+  }, ROLL_DURATION + cols.length * ROLL_DIGIT_STAGGER + 80)
 }
 
 /**
  * A row of figures. Each one rises in and draws its rule as it scrolls into
- * view, the ones arriving together staggered, and its number counts up from
- * zero. Without JS or with reduced motion they simply show.
+ * view, the ones arriving together staggered, and its digits roll down to
+ * their figures. Without JS or with reduced motion they simply show.
  */
 export function Stats({ items }: { items: Stat[] }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -190,7 +209,7 @@ export function Stats({ items }: { items: Stat[] }) {
             window.setTimeout(() => {
               stat.setAttribute('data-in', '')
               const value = stat.querySelector<HTMLElement>('.stat-value')
-              if (value) countUp(value)
+              if (value) roll(value)
             }, batch * STAT_STAGGER),
           )
           batch += 1
@@ -625,7 +644,8 @@ export function WhoTableSection({ t }: { t: WhoTable }) {
       <div className="wrap">
         <h2 className="reveal">{t.title}</h2>
         <p className="lede reveal">{t.lede}</p>
-        <table className="who reveal">
+        <div className="who-scroll reveal">
+        <table className="who">
           <thead>
             <tr>
               <th />
@@ -655,6 +675,7 @@ export function WhoTableSection({ t }: { t: WhoTable }) {
             ))}
           </tbody>
         </table>
+        </div>
         <div className="legend">
           {(['yes', 'partial', 'no'] as MarkKind[]).map((m) => (
             <span key={m}>
@@ -791,16 +812,20 @@ export function Controls({ c, run }: { c: Copy; run: RunApi }) {
   return (
     <div className="controls">
       <div className="controls-label">{c.live.label}</div>
-      <div className="controls-row">
-        {order.flatMap((k) =>
-          actions[k].map((a) => (
-            <button key={`${k}-${a.label}`} type="button" className="chip" onClick={a.fire} disabled={a.disabled}>
-              {a.label}
-            </button>
-          )),
-        )}
-      </div>
-      <div className={`controls-status ${status.cls}`}>{status.text}</div>
+      <CrossFade id={order.flatMap((k) => actions[k].map((a) => a.label)).join('|')}>
+        <div className="controls-row">
+          {order.flatMap((k) =>
+            actions[k].map((a) => (
+              <button key={`${k}-${a.label}`} type="button" className="chip" onClick={a.fire} disabled={a.disabled}>
+                {a.label}
+              </button>
+            )),
+          )}
+        </div>
+      </CrossFade>
+      <CrossFade id={status.text}>
+        <div className={`controls-status ${status.cls}`}>{status.text}</div>
+      </CrossFade>
     </div>
   )
 }
@@ -809,6 +834,33 @@ export function Controls({ c, run }: { c: Copy; run: RunApi }) {
 const STEP_ORDER = ['source', 'key', 'encrypt', 'digest', 'place', 'register', 'grant', 'retrieve', 'open'] as const
 const PROOF_KEYS: ProofKey[] = ['node', 'byte', 'offline', 'revoke']
 
+/** Shows its child; when the id changes, the old child fades out while the new one fades in. */
+function CrossFade({ id, children }: { id: string; children: ReactNode }) {
+  const [prev, setPrev] = useState<{ id: string; node: ReactNode } | null>(null)
+  const shown = useRef<{ id: string; node: ReactNode }>({ id, node: children })
+  // runs only when the id changes, so re-renders within the fade never cut it short
+  useEffect(() => {
+    const before = shown.current
+    shown.current = { id, node: children }
+    if (before.id === id) return
+    setPrev(before)
+    const timer = window.setTimeout(() => setPrev(null), 400)
+    return () => clearTimeout(timer)
+  }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div className="xfade">
+      {prev ? (
+        <div key={prev.id} className="xfade-out" aria-hidden="true">
+          {prev.node}
+        </div>
+      ) : null}
+      <div key={id} className="xfade-in">
+        {children}
+      </div>
+    </div>
+  )
+}
+
 /** One line of story above the scene: the step in focus, or the proof that is on. */
 function LiveCaption({ c, run }: { c: Copy; run: RunApi }) {
   const active = PROOF_KEYS.find((k) => proofActive(run, k))
@@ -816,11 +868,15 @@ function LiveCaption({ c, run }: { c: Copy; run: RunApi }) {
     const p = c.proofItems.find((x) => x.key === active)
     return (
       <div className="live-cap is-proof">
-        <div className="live-cap-step">{c.figure.proofLabel}</div>
-        <div>
-          <b>{p ? p.title : ''}</b>
-          <p>{p ? p.body : ''}</p>
-        </div>
+        <CrossFade id={`proof-${active}`}>
+          <div className="live-cap-step">{c.figure.proofLabel}</div>
+        </CrossFade>
+        <CrossFade id={`proof-${active}`}>
+          <div>
+            <b>{p ? p.title : ''}</b>
+            <p>{p ? p.body : ''}</p>
+          </div>
+        </CrossFade>
         <div className="live-cap-rail">
           {STEP_ORDER.map((s) => (
             <i key={s} className="is-on" />
@@ -833,14 +889,18 @@ function LiveCaption({ c, run }: { c: Copy; run: RunApi }) {
   const step = c.figure.steps[STEP_ORDER[idx]]
   return (
     <div className="live-cap">
-      <div className="live-cap-step">
-        {idx + 1}
-        <span>/{STEP_ORDER.length}</span>
-      </div>
-      <div>
-        <b>{step.title}</b>
-        <p>{step.text}</p>
-      </div>
+      <CrossFade id={`step-${idx}`}>
+        <div className="live-cap-step">
+          {idx + 1}
+          <span>/{STEP_ORDER.length}</span>
+        </div>
+      </CrossFade>
+      <CrossFade id={`step-${idx}`}>
+        <div>
+          <b>{step.title}</b>
+          <p>{step.text}</p>
+        </div>
+      </CrossFade>
       <div className="live-cap-rail">
         {STEP_ORDER.map((s, i) => (
           <i key={s} className={i <= idx ? 'is-on' : ''} />
